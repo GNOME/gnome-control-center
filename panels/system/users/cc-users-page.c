@@ -69,6 +69,7 @@ struct _CcUsersPage {
     GPermission *permission;
     ActUserManager *user_manager;
     GdmLoginScreenSettings *gdm_login_screen_settings;
+    gboolean inhibit_set_login_screen_settings_user;
 };
 
 G_DEFINE_FINAL_TYPE (CcUsersPage, cc_users_page, CC_TYPE_PANEL)
@@ -165,7 +166,9 @@ update_login_screen_settings_user (CcUsersPage *self)
     for (guint i = 0; i < n_items; i++) {
         g_autoptr(ActUser) user = g_list_model_get_item (G_LIST_MODEL (self->model), i);
         if ((guint) act_user_get_uid (user) == uid) {
+            self->inhibit_set_login_screen_settings_user = TRUE;
             adw_combo_row_set_selected (self->login_screen_settings_user_row, i);
+            self->inhibit_set_login_screen_settings_user = FALSE;
             return;
         }
     }
@@ -236,6 +239,9 @@ set_login_screen_settings_user (CcUsersPage *self)
 static void
 on_login_screen_settings_user_selected (CcUsersPage *self)
 {
+    if (self->inhibit_set_login_screen_settings_user)
+        return;
+
     ensure_login_screen_settings (self, set_login_screen_settings_user);
 }
 
@@ -300,7 +306,9 @@ on_user_changed (CcUsersPage *self, ActUser *user)
     CcUserPage *page;
 
     /* Refresh the users list */
+    self->inhibit_set_login_screen_settings_user = TRUE;
     g_list_store_sort (self->model, sort_users, self);
+    self->inhibit_set_login_screen_settings_user = FALSE;
 
     /* If the user has a page open, refresh that page */
     if (act_user_get_uid (user) == getuid ()) {
@@ -341,8 +349,10 @@ on_user_removed (CcUsersPage *self, ActUser *user)
     AdwNavigationPage *page;
     guint position;
 
+    self->inhibit_set_login_screen_settings_user = TRUE;
     if (g_list_store_find (self->model, user, &position))
         g_list_store_remove (self->model, position);
+    self->inhibit_set_login_screen_settings_user = FALSE;
 
     page = adw_navigation_view_find_page (self->navigation, act_user_get_user_name (user));
     if (page != NULL)
@@ -357,6 +367,7 @@ users_loaded (CcUsersPage *self)
 
     user_list = act_user_manager_list_users (self->user_manager);
 
+    self->inhibit_set_login_screen_settings_user = TRUE;
     for (l = user_list; l; l = l->next) {
         ActUser *user = ACT_USER (l->data);
 
@@ -372,6 +383,7 @@ users_loaded (CcUsersPage *self)
 
         g_list_store_insert_sorted (self->model, user, sort_users, self);
     }
+    self->inhibit_set_login_screen_settings_user = FALSE;
 }
 
 static void
@@ -440,10 +452,12 @@ cc_users_page_init (CcUsersPage *self)
     gtk_list_box_bind_model (self->user_list, G_LIST_MODEL (self->model), (GtkListBoxCreateWidgetFunc) create_user_row,
                              self, NULL);
 
+    self->inhibit_set_login_screen_settings_user = TRUE;
     adw_combo_row_set_model (self->login_screen_settings_user_row, G_LIST_MODEL (self->model));
     expression =
         gtk_cclosure_expression_new (G_TYPE_STRING, NULL, 0, NULL, G_CALLBACK (get_real_or_user_name_dup), NULL, NULL);
     adw_combo_row_set_expression (self->login_screen_settings_user_row, expression);
+    self->inhibit_set_login_screen_settings_user = FALSE;
 
     g_signal_connect_object (self->model, "items-changed", G_CALLBACK (on_users_model_changed), self,
                              G_CONNECT_SWAPPED);
