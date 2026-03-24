@@ -137,9 +137,9 @@ on_user_row_activated (CcUsersPage *self, AdwActionRow *row)
 }
 
 static void
-on_other_users_model_changed (CcUsersPage *self)
+on_users_model_changed (CcUsersPage *self)
 {
-    gtk_widget_set_visible (self->other_users_group, g_list_model_get_n_items (G_LIST_MODEL (self->model)) > 0);
+    gtk_widget_set_visible (self->other_users_group, g_list_model_get_n_items (G_LIST_MODEL (self->model)) > 1);
 }
 
 static GtkWidget *
@@ -158,6 +158,9 @@ create_user_row (gpointer item, gpointer user_data)
     user_image = adw_avatar_new (32, NULL, TRUE);
     setup_avatar_for_user (ADW_AVATAR (user_image), user);
     adw_action_row_add_prefix (ADW_ACTION_ROW (row), user_image);
+
+    if (act_user_get_uid (user) == getuid ())
+        gtk_widget_set_visible (GTK_WIDGET (row), FALSE);
 
     return row;
 }
@@ -258,8 +261,6 @@ users_loaded (CcUsersPage *self)
 
         if (act_user_get_uid (user) == getuid ()) {
             cc_user_page_set_user (self->current_user_page, user, self->permission);
-
-            continue;
         }
 
         g_list_store_insert_sorted (self->model, user, sort_users, self);
@@ -329,7 +330,7 @@ cc_users_page_init (CcUsersPage *self)
     self->model = g_list_store_new (ACT_TYPE_USER);
     gtk_list_box_bind_model (self->user_list, G_LIST_MODEL (self->model), (GtkListBoxCreateWidgetFunc) create_user_row,
                              self, NULL);
-    g_signal_connect_object (self->model, "items-changed", G_CALLBACK (on_other_users_model_changed), self,
+    g_signal_connect_object (self->model, "items-changed", G_CALLBACK (on_users_model_changed), self,
                              G_CONNECT_SWAPPED);
     self->permission = (GPermission *) polkit_permission_new_sync (USER_ACCOUNTS_PERMISSION, NULL, NULL, &error);
     if (self->permission == NULL) {
