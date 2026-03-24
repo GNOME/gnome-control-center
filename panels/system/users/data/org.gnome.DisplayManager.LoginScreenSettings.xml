@@ -1,0 +1,47 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.gnome.DisplayManager.LoginScreenSettings:
+
+  D-Bus interface for synchronizing settings to the GDM greeter.
+
+  This service runs as root and allows to push specific settings
+  to the GDM greeter's dconf database.
+-->
+<node name="/org/gnome/DisplayManager/LoginScreenSettings">
+  <interface name="org.gnome.DisplayManager.LoginScreenSettings">
+    <!--
+      User:
+
+      The user whose settings are being synchronized to the login screen.
+      This is set by gnome-control-center to indicate which user's
+      preferences should be applied to the GDM greeter.
+    -->
+    <property name="User" type="u" access="read"/>
+
+    <!--
+      SetUser:
+      @uid: The UID of the user whose settings to apply to the login screen.
+
+      Sets the user whose settings should be synchronized to the GDM
+      greeter. This allows gnome-control-center to specify which user's
+      preferences are desired for the login screen.
+    -->
+    <method name="SetUser">
+      <arg name="uid" direction="in" type="u"/>
+    </method>
+
+    <!--
+      ApplyGlobalSettings:
+      @settings: Dictionary mapping schema names to key-value pairs.
+                 Type: a{sa{sv}} - e.g. {'org.gnome.desktop.interface':
+                 {'text-scaling-factor': <1.5>}}
+
+      Writes the provided settings to the GDM dconf database and runs
+      dconf update. The settings will be applied to the login screen.
+    -->
+    <method name="ApplyGlobalSettings">
+      <arg name="settings" direction="in" type="a{sa{sv}}"/>
+    </method>
+  </interface>
+</node>

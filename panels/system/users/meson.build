@@ -80,6 +80,14 @@ sources += gnome.mkenums_simple(
   sources: ['cc-fingerprint-manager.h']
 )
 
+sources += gnome.gdbus_codegen(
+  'cc-login-screen-settings-generated',
+  'data/org.gnome.DisplayManager.LoginScreenSettings.xml',
+  interface_prefix: 'org.gnome.DisplayManager.',
+  namespace: 'Gdm',
+  autocleanup: 'all',
+)
+
 fprintd_namespace = 'net.reactivated.Fprint'
 sources += gnome.gdbus_codegen(
   'cc-fprintd-generated',

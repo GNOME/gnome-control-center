@@ -8,6 +8,16 @@ template $CcUsersPage: $CcPanel {
   child: $CcUserPage current_user_page {
     title: _("Users");
 
+    Adw.PreferencesGroup login_screen {
+      title: _("Login Screen");
+
+      Adw.ComboRow login_screen_settings_user_row {
+        title: _("Login Screen Settings");
+        subtitle: _("Settings from this user are used for login");
+        notify::selected-item => $on_login_screen_settings_user_selected(template);
+      }
+    }
+
     Adw.PreferencesGroup other_users_group {
       visible: false;
       title: _("Other Users");
