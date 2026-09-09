@@ -53,6 +53,12 @@ template $CcDefaultAppsPage: Adw.NavigationPage {
           filters: "image/*";
         }
 
+        $CcDefaultIntentsRow terminal_row {
+          title: _("_Terminal");
+          use-underline: true;
+          intent: "org.freedesktop.Terminal1";
+        }
+
         $CcDefaultAppsRow calls_row {
           visible: false;
 

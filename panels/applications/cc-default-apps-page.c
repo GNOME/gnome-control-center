@@ -26,6 +26,7 @@
 
 #include "cc-default-apps-page.h"
 #include "cc-default-apps-row.h"
+#include "cc-default-intents-row.h"
 #include "cc-removable-media-settings.h"
 
 #include "shell/cc-object-storage.h"
@@ -47,6 +48,7 @@ struct _CcDefaultAppsPage {
     GtkWidget *music_row;
     GtkWidget *video_row;
     GtkWidget *photos_row;
+    GtkWidget *terminal_row;
     GtkWidget *calls_row;
     GtkWidget *sms_row;
     AdwSwitchRow *autorun_never_row;
@@ -111,6 +113,7 @@ cc_default_apps_page_class_init (CcDefaultAppsPageClass *klass)
     gtk_widget_class_bind_template_child (widget_class, CcDefaultAppsPage, music_row);
     gtk_widget_class_bind_template_child (widget_class, CcDefaultAppsPage, video_row);
     gtk_widget_class_bind_template_child (widget_class, CcDefaultAppsPage, photos_row);
+    gtk_widget_class_bind_template_child (widget_class, CcDefaultAppsPage, terminal_row);
     gtk_widget_class_bind_template_child (widget_class, CcDefaultAppsPage, calls_row);
     gtk_widget_class_bind_template_child (widget_class, CcDefaultAppsPage, sms_row);
     gtk_widget_class_bind_template_child (widget_class, CcDefaultAppsPage, removable_media_settings);
@@ -121,6 +124,7 @@ static void
 cc_default_apps_page_init (CcDefaultAppsPage *self)
 {
     g_type_ensure (CC_TYPE_DEFAULT_APPS_ROW);
+    g_type_ensure (CC_TYPE_DEFAULT_INTENTS_ROW);
 
     gtk_widget_init_template (GTK_WIDGET (self));
 
