@@ -34,6 +34,7 @@ sources = files(
   'cc-application-shortcut-dialog.c',
   'cc-default-apps-page.c',
   'cc-default-apps-row.c',
+  'cc-default-intents-row.c',
   'cc-removable-media-settings.c',
   'globs.c',
   'search.c',
