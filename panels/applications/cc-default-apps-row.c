@@ -127,19 +127,6 @@ on_combo_row_selected_changed (AdwComboRow *combo_row, GParamSpec *pspec, GtkLis
 }
 
 static void
-cc_default_apps_row_setup_cb (GtkSignalListItemFactory *factory, GtkListItem *list_item, gpointer user_data)
-{
-    GtkWidget *label;
-
-    label = gtk_label_new (NULL);
-    gtk_label_set_xalign (GTK_LABEL (label), 0.0);
-    gtk_label_set_ellipsize (GTK_LABEL (label), PANGO_ELLIPSIZE_END);
-    gtk_widget_set_valign (label, GTK_ALIGN_CENTER);
-
-    gtk_list_item_set_child (list_item, label);
-}
-
-static void
 cc_default_apps_row_setup_list_cb (GtkSignalListItemFactory *factory, GtkListItem *list_item, gpointer user_data)
 {
     GtkWidget *box;
@@ -168,20 +155,6 @@ cc_default_apps_row_setup_list_cb (GtkSignalListItemFactory *factory, GtkListIte
     gtk_box_append (GTK_BOX (box), checkmark_image);
 
     gtk_list_item_set_child (list_item, box);
-}
-
-static void
-cc_default_apps_row_bind_cb (GtkSignalListItemFactory *factory, GtkListItem *list_item, gpointer user_data)
-{
-    GAppInfo *info;
-    GtkWidget *label;
-
-    info = gtk_list_item_get_item (list_item);
-    if (!G_IS_APP_INFO (info))
-        return;
-
-    label = gtk_list_item_get_child (list_item);
-    gtk_label_set_label (GTK_LABEL (label), g_app_info_get_display_name (info));
 }
 
 static void
@@ -228,7 +201,6 @@ cc_default_apps_row_constructed (GObject *object)
     g_autoptr(GAppInfo) default_app = NULL;
     g_autolist(GAppInfo) recommended_apps = NULL;
     GList *l;
-    g_autoptr(GtkListItemFactory) factory = NULL;
     g_autoptr(GtkListItemFactory) list_factory = NULL;
     g_autoptr(GtkExpression) name_expr = NULL;
 
@@ -260,16 +232,11 @@ cc_default_apps_row_constructed (GObject *object)
         adw_action_row_add_suffix (ADW_ACTION_ROW (self), no_apps_label);
     }
 
-    factory = gtk_signal_list_item_factory_new ();
-    g_signal_connect (factory, "setup", G_CALLBACK (cc_default_apps_row_setup_cb), NULL);
-    g_signal_connect (factory, "bind", G_CALLBACK (cc_default_apps_row_bind_cb), NULL);
-
     list_factory = gtk_signal_list_item_factory_new ();
     g_signal_connect (list_factory, "setup", G_CALLBACK (cc_default_apps_row_setup_list_cb), NULL);
     g_signal_connect (list_factory, "bind", G_CALLBACK (cc_default_apps_row_bind_list_cb), self);
     g_signal_connect (list_factory, "unbind", G_CALLBACK (cc_default_apps_row_unbind_list_cb), self);
 
-    adw_combo_row_set_factory (ADW_COMBO_ROW (self), factory);
     adw_combo_row_set_list_factory (ADW_COMBO_ROW (self), list_factory);
 
     name_expr =
