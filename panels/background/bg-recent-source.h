@@ -29,7 +29,11 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (BgRecentSource, bg_recent_source, BG, RECENT_SOURCE, BgSource);
 BgRecentSource *bg_recent_source_new (void);
 
-void bg_recent_source_add_file (BgRecentSource *self, const gchar *path);
+void bg_recent_source_add_file (BgRecentSource *self, GFile *file);
+
+void bg_recent_source_add_texture_async (BgRecentSource *self, GdkTexture *texture, GCancellable *cancellable,
+                                         GAsyncReadyCallback callback, gpointer user_data);
+gboolean bg_recent_source_add_texture_finish (BgRecentSource *self, GAsyncResult *result, GError **error);
 
 void bg_recent_source_remove_item (BgRecentSource *self, CcBackgroundItem *item);
 

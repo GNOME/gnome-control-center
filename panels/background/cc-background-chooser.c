@@ -34,6 +34,9 @@
 #define THUMBNAIL_WIDTH 144
 #define THUMBNAIL_HEIGHT (THUMBNAIL_WIDTH * 3 / 4)
 
+#define DROP_ATTRIBUTES                                                                                                \
+    G_FILE_ATTRIBUTE_STANDARD_DISPLAY_NAME "," G_FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE "," G_FILE_ATTRIBUTE_STANDARD_SIZE
+
 struct _CcBackgroundChooser {
     GtkBox parent;
 
@@ -53,6 +56,8 @@ struct _CcBackgroundChooser {
     AdwToastOverlay *toast_overlay;
     AdwToast *toast;
     GPtrArray *removed_backgrounds;
+
+    GCancellable *cancellable;
 };
 
 typedef struct {
@@ -318,10 +323,116 @@ file_dialog_open_cb (GObject *source_object, GAsyncResult *res, gpointer user_da
 
     for (i = 0; i < g_list_model_get_n_items (files); i++) {
         g_autoptr(GFile) file = g_list_model_get_item (files, i);
-        g_autofree gchar *filename = g_file_get_path (file);
 
-        bg_recent_source_add_file (self->recent_source, filename);
+        bg_recent_source_add_file (self->recent_source, file);
     }
+}
+
+static void
+show_drop_error (CcBackgroundChooser *self, const gchar *message)
+{
+    AdwToast *toast;
+
+    if (!self->toast_overlay)
+        return;
+
+    toast = adw_toast_new (message);
+    adw_toast_set_use_markup (toast, FALSE);
+    adw_toast_overlay_add_toast (self->toast_overlay, toast);
+}
+
+static void
+on_dropped_file_info_cb (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+    CcBackgroundChooser *self;
+    g_autoptr(GFileInfo) info = NULL;
+    g_autoptr(GError) error = NULL;
+    g_autofree gchar *message = NULL;
+    const gchar *content_type;
+    GFile *file;
+
+    file = G_FILE (source);
+    info = g_file_query_info_finish (file, result, &error);
+
+    if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        return;
+
+    self = CC_BACKGROUND_CHOOSER (user_data);
+
+    if (!info) {
+        g_warning ("Failed to query dropped file: %s", error->message);
+        show_drop_error (self, _("Could not add picture"));
+        return;
+    }
+
+    content_type = g_file_info_get_content_type (info);
+
+    if (g_file_info_get_size (info) == 0 || !content_type || !g_content_type_is_a (content_type, "image/*")) {
+        /* Translators: %s is a file name */
+        message = g_strdup_printf (_("“%s” is not a picture"), g_file_info_get_display_name (info));
+        show_drop_error (self, message);
+        return;
+    }
+
+    bg_recent_source_add_file (self->recent_source, file);
+}
+
+static void
+on_dropped_texture_saved_cb (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+    g_autoptr(GError) error = NULL;
+
+    if (bg_recent_source_add_texture_finish (BG_RECENT_SOURCE (source), result, &error))
+        return;
+
+    if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        return;
+
+    g_warning ("Failed to save dropped picture: %s", error->message);
+    show_drop_error (CC_BACKGROUND_CHOOSER (user_data), _("Could not add picture"));
+}
+
+static gboolean
+on_drop_cb (GtkDropTarget *target, const GValue *value, double x, double y, gpointer user_data)
+{
+    CcBackgroundChooser *self;
+    gboolean has_remote_files;
+    GSList *files;
+    GSList *l;
+
+    self = CC_BACKGROUND_CHOOSER (user_data);
+
+    if (G_VALUE_HOLDS (value, GDK_TYPE_TEXTURE)) {
+        bg_recent_source_add_texture_async (self->recent_source, g_value_get_object (value), self->cancellable,
+                                            on_dropped_texture_saved_cb, self);
+        return TRUE;
+    }
+
+    if (!G_VALUE_HOLDS (value, GDK_TYPE_FILE_LIST))
+        return FALSE;
+
+    has_remote_files = FALSE;
+    files = gdk_file_list_get_files (g_value_get_boxed (value));
+
+    for (l = files; l; l = l->next) {
+        GFile *file = l->data;
+
+        /* Settings doesn't download pictures from the network */
+        if (g_file_has_uri_scheme (file, "http") || g_file_has_uri_scheme (file, "https")) {
+            has_remote_files = TRUE;
+            continue;
+        }
+
+        g_file_query_info_async (file, DROP_ATTRIBUTES, G_FILE_QUERY_INFO_NONE, G_PRIORITY_DEFAULT, self->cancellable,
+                                 on_dropped_file_info_cb, self);
+    }
+
+    g_slist_free (files);
+
+    if (has_remote_files)
+        show_drop_error (self, _("Pictures from the web cannot be added"));
+
+    return TRUE;
 }
 
 /* GObject overrides */
@@ -342,10 +453,21 @@ cc_background_chooser_set_property (GObject *object, guint prop_id, const GValue
 }
 
 static void
+cc_background_chooser_dispose (GObject *object)
+{
+    CcBackgroundChooser *self = (CcBackgroundChooser *) object;
+
+    g_cancellable_cancel (self->cancellable);
+
+    G_OBJECT_CLASS (cc_background_chooser_parent_class)->dispose (object);
+}
+
+static void
 cc_background_chooser_finalize (GObject *object)
 {
     CcBackgroundChooser *self = (CcBackgroundChooser *) object;
 
+    g_clear_object (&self->cancellable);
     g_clear_object (&self->recent_source);
     g_clear_object (&self->wallpapers_source);
     g_clear_object (&self->thumbnail_factory);
@@ -360,6 +482,7 @@ cc_background_chooser_class_init (CcBackgroundChooserClass *klass)
     GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
 
     object_class->set_property = cc_background_chooser_set_property;
+    object_class->dispose = cc_background_chooser_dispose;
     object_class->finalize = cc_background_chooser_finalize;
 
     properties[PROP_TOAST_OVERLAY] = g_param_spec_object ("toast-overlay", NULL, NULL, ADW_TYPE_TOAST_OVERLAY,
@@ -383,8 +506,11 @@ cc_background_chooser_class_init (CcBackgroundChooserClass *klass)
 static void
 cc_background_chooser_init (CcBackgroundChooser *self)
 {
+    GtkDropTarget *drop_target;
+
     gtk_widget_init_template (GTK_WIDGET (self));
 
+    self->cancellable = g_cancellable_new ();
     self->recent_source = bg_recent_source_new ();
     self->wallpapers_source = bg_wallpapers_source_new ();
 
@@ -393,6 +519,11 @@ cc_background_chooser_init (CcBackgroundChooser *self)
     g_object_set_data (G_OBJECT (self->wallpapers_source), "background-chooser", self);
 
     setup_flowbox (self);
+
+    drop_target = gtk_drop_target_new (G_TYPE_INVALID, GDK_ACTION_COPY);
+    gtk_drop_target_set_gtypes (drop_target, (GType[]){ GDK_TYPE_TEXTURE, GDK_TYPE_FILE_LIST }, 2);
+    g_signal_connect (drop_target, "drop", G_CALLBACK (on_drop_cb), self);
+    gtk_widget_add_controller (GTK_WIDGET (self), GTK_EVENT_CONTROLLER (drop_target));
 }
 
 void

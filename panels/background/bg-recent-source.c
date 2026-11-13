@@ -306,6 +306,51 @@ on_file_deleted_cb (GObject *source, GAsyncResult *result, gpointer user_data)
     g_debug ("Successfully deleted wallpaper: %s", original_file);
 }
 
+typedef struct {
+    GdkTexture *texture;
+    GFile *destination;
+} SaveTextureData;
+
+static void
+save_texture_data_free (gpointer user_data)
+{
+    SaveTextureData *data = user_data;
+
+    g_clear_object (&data->texture);
+    g_clear_object (&data->destination);
+    g_free (data);
+}
+
+static void
+save_texture_thread (GTask *task, gpointer source_object, gpointer task_data, GCancellable *cancellable)
+{
+    SaveTextureData *data = task_data;
+    g_autoptr(GFileOutputStream) stream = NULL;
+    g_autoptr(GBytes) bytes = NULL;
+    g_autoptr(GError) error = NULL;
+    gconstpointer buffer;
+    gsize size;
+
+    bytes = gdk_texture_save_to_png_bytes (data->texture);
+    buffer = g_bytes_get_data (bytes, &size);
+
+    /* Not g_file_replace_contents(): its temporary file + rename is missed by the monitor */
+    stream = g_file_create (data->destination, G_FILE_CREATE_NONE, cancellable, &error);
+    if (!stream) {
+        g_task_return_error (task, g_steal_pointer (&error));
+        return;
+    }
+
+    if (!g_output_stream_write_all (G_OUTPUT_STREAM (stream), buffer, size, NULL, cancellable, &error)
+        || !g_output_stream_close (G_OUTPUT_STREAM (stream), cancellable, &error)) {
+        g_file_delete (data->destination, NULL, NULL);
+        g_task_return_error (task, g_steal_pointer (&error));
+        return;
+    }
+
+    g_task_return_boolean (task, TRUE);
+}
+
 /* GObject overrides */
 
 static void
@@ -351,24 +396,23 @@ bg_recent_source_new (void)
 }
 
 void
-bg_recent_source_add_file (BgRecentSource *self, const gchar *path)
+bg_recent_source_add_file (BgRecentSource *self, GFile *file)
 {
     g_autoptr(GDateTime) now = NULL;
     g_autofree gchar *destination_name = NULL;
     g_autofree gchar *formatted_now = NULL;
     g_autofree gchar *basename = NULL;
+    g_autofree gchar *uri = NULL;
     g_autoptr(GFile) destination = NULL;
-    g_autoptr(GFile) file = NULL;
 
     g_return_if_fail (BG_IS_RECENT_SOURCE (self));
-    g_return_if_fail (path && *path);
+    g_return_if_fail (G_IS_FILE (file));
 
-    g_debug ("Importing wallpaper %s", path);
+    uri = g_file_get_uri (file);
+    g_debug ("Importing wallpaper %s", uri);
 
     now = g_date_time_new_now_local ();
     formatted_now = g_date_time_format (now, "%Y-%m-%d-%H-%M-%S");
-
-    file = g_file_new_for_path (path);
 
     basename = g_file_get_basename (file);
     destination_name = g_strdup_printf ("%s-%s", formatted_now, basename);
@@ -376,6 +420,42 @@ bg_recent_source_add_file (BgRecentSource *self, const gchar *path)
 
     g_file_copy_async (file, destination, G_FILE_COPY_NONE, G_PRIORITY_DEFAULT, self->cancellable, NULL, NULL,
                        on_file_copied_cb, g_object_ref (self));
+}
+
+void
+bg_recent_source_add_texture_async (BgRecentSource *self, GdkTexture *texture, GCancellable *cancellable,
+                                    GAsyncReadyCallback callback, gpointer user_data)
+{
+    g_autoptr(GTask) task = NULL;
+    g_autoptr(GDateTime) now = NULL;
+    g_autofree gchar *destination_name = NULL;
+    SaveTextureData *data;
+
+    g_return_if_fail (BG_IS_RECENT_SOURCE (self));
+    g_return_if_fail (GDK_IS_TEXTURE (texture));
+    g_return_if_fail (!cancellable || G_IS_CANCELLABLE (cancellable));
+
+    now = g_date_time_new_now_local ();
+    destination_name = g_date_time_format (now, "%Y-%m-%d-%H-%M-%S-%f.png");
+
+    data = g_new0 (SaveTextureData, 1);
+    data->texture = g_object_ref (texture);
+    data->destination = g_file_get_child (self->backgrounds_folder, destination_name);
+
+    task = g_task_new (self, cancellable, callback, user_data);
+    g_task_set_source_tag (task, bg_recent_source_add_texture_async);
+    g_task_set_task_data (task, data, save_texture_data_free);
+    g_task_run_in_thread (task, save_texture_thread);
+}
+
+gboolean
+bg_recent_source_add_texture_finish (BgRecentSource *self, GAsyncResult *result, GError **error)
+{
+    g_return_val_if_fail (BG_IS_RECENT_SOURCE (self), FALSE);
+    g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+    g_return_val_if_fail (g_task_get_source_tag (G_TASK (result)) == bg_recent_source_add_texture_async, FALSE);
+
+    return g_task_propagate_boolean (G_TASK (result), error);
 }
 
 void
