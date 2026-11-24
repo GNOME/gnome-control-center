@@ -104,7 +104,7 @@ cc_default_apps_row_finalize (GObject *object)
 }
 
 static void
-update_checkmark (CcDefaultAppsRow *self, GtkListItem *list_item)
+update_checkmark (AdwComboRow *combo_row, GtkListItem *list_item)
 {
     GtkWidget *box;
     GtkWidget *checkmark_image;
@@ -115,15 +115,15 @@ update_checkmark (CcDefaultAppsRow *self, GtkListItem *list_item)
 
     checkmark_image = gtk_widget_get_last_child (box);
 
-    gtk_widget_set_opacity (
-        checkmark_image,
-        (gtk_list_item_get_position (list_item) == adw_combo_row_get_selected (ADW_COMBO_ROW (self))) ? 1.0 : 0.0);
+    gtk_widget_set_opacity (checkmark_image,
+                            (gtk_list_item_get_position (list_item) == adw_combo_row_get_selected (combo_row)) ? 1.0
+                                                                                                               : 0.0);
 }
 
 static void
 on_combo_row_selected_changed (AdwComboRow *combo_row, GParamSpec *pspec, GtkListItem *list_item)
 {
-    update_checkmark (CC_DEFAULT_APPS_ROW (combo_row), list_item);
+    update_checkmark (combo_row, list_item);
 }
 
 static void
@@ -160,6 +160,7 @@ cc_default_apps_row_setup_list_cb (GtkSignalListItemFactory *factory, GtkListIte
 static void
 cc_default_apps_row_bind_list_cb (GtkSignalListItemFactory *factory, GtkListItem *list_item, gpointer user_data)
 {
+    AdwComboRow *combo_row = ADW_COMBO_ROW (user_data);
     GAppInfo *info;
     GIcon *app_icon;
     GtkWidget *box;
@@ -183,15 +184,17 @@ cc_default_apps_row_bind_list_cb (GtkSignalListItemFactory *factory, GtkListItem
     else
         gtk_image_clear (GTK_IMAGE (icon_image));
 
-    update_checkmark (CC_DEFAULT_APPS_ROW (user_data), list_item);
+    update_checkmark (combo_row, list_item);
 
-    g_signal_connect (user_data, "notify::selected", G_CALLBACK (on_combo_row_selected_changed), list_item);
+    g_signal_connect (combo_row, "notify::selected", G_CALLBACK (on_combo_row_selected_changed), list_item);
 }
 
 static void
 cc_default_apps_row_unbind_list_cb (GtkSignalListItemFactory *factory, GtkListItem *list_item, gpointer user_data)
 {
-    g_signal_handlers_disconnect_by_func (user_data, on_combo_row_selected_changed, list_item);
+    AdwComboRow *combo_row = ADW_COMBO_ROW (user_data);
+
+    g_signal_handlers_disconnect_by_func (combo_row, on_combo_row_selected_changed, list_item);
 }
 
 static void
