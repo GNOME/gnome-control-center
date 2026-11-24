@@ -235,11 +235,7 @@ cc_default_apps_row_constructed (GObject *object)
         adw_action_row_add_suffix (ADW_ACTION_ROW (self), no_apps_label);
     }
 
-    list_factory = gtk_signal_list_item_factory_new ();
-    g_signal_connect (list_factory, "setup", G_CALLBACK (cc_default_apps_row_setup_list_cb), NULL);
-    g_signal_connect (list_factory, "bind", G_CALLBACK (cc_default_apps_row_bind_list_cb), self);
-    g_signal_connect (list_factory, "unbind", G_CALLBACK (cc_default_apps_row_unbind_list_cb), self);
-
+    list_factory = cc_default_apps_row_create_list_factory (ADW_COMBO_ROW (self));
     adw_combo_row_set_list_factory (ADW_COMBO_ROW (self), list_factory);
 
     name_expr =
@@ -271,6 +267,22 @@ cc_default_apps_row_class_init (CcDefaultAppsRowClass *klass)
 static void
 cc_default_apps_row_init (CcDefaultAppsRow *self)
 {
+}
+
+GtkListItemFactory *
+cc_default_apps_row_create_list_factory (AdwComboRow *row)
+{
+    g_autoptr (GtkListItemFactory) list_factory = NULL;
+
+    g_return_val_if_fail (ADW_IS_COMBO_ROW (row), NULL);
+
+    list_factory = gtk_signal_list_item_factory_new ();
+
+    g_signal_connect (list_factory, "setup", G_CALLBACK (cc_default_apps_row_setup_list_cb), NULL);
+    g_signal_connect (list_factory, "bind", G_CALLBACK (cc_default_apps_row_bind_list_cb), row);
+    g_signal_connect (list_factory, "unbind", G_CALLBACK (cc_default_apps_row_unbind_list_cb), row);
+
+    return g_steal_pointer (&list_factory);
 }
 
 void
