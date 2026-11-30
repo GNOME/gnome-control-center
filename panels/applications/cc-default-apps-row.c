@@ -238,8 +238,7 @@ cc_default_apps_row_constructed (GObject *object)
     list_factory = cc_default_apps_row_create_list_factory (ADW_COMBO_ROW (self));
     adw_combo_row_set_list_factory (ADW_COMBO_ROW (self), list_factory);
 
-    name_expr =
-        gtk_cclosure_expression_new (G_TYPE_STRING, NULL, 0, NULL, G_CALLBACK (get_app_display_name), NULL, NULL);
+    name_expr = cc_default_apps_row_create_name_expression ();
     adw_combo_row_set_expression (ADW_COMBO_ROW (self), name_expr);
 
     adw_combo_row_set_model (ADW_COMBO_ROW (self), G_LIST_MODEL (self->model));
@@ -283,6 +282,17 @@ cc_default_apps_row_create_list_factory (AdwComboRow *row)
     g_signal_connect (list_factory, "unbind", G_CALLBACK (cc_default_apps_row_unbind_list_cb), row);
 
     return g_steal_pointer (&list_factory);
+}
+
+GtkExpression *
+cc_default_apps_row_create_name_expression ()
+{
+    g_autoptr (GtkExpression) name_expression = NULL;
+
+    name_expression =
+        gtk_cclosure_expression_new (G_TYPE_STRING, NULL, 0, NULL, G_CALLBACK (get_app_display_name), NULL, NULL);
+
+    return g_steal_pointer (&name_expression);
 }
 
 void
