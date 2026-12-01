@@ -60,6 +60,8 @@ struct _CcDefaultAppsPage {
 #ifdef BUILD_WWAN
     MMManager *mm_manager;
 #endif
+
+    GAppInfoMonitor *app_info_monitor;
 };
 
 G_DEFINE_FINAL_TYPE (CcDefaultAppsPage, cc_default_apps_page, ADW_TYPE_NAVIGATION_PAGE)
@@ -82,6 +84,18 @@ update_modem_apps_visibility (CcDefaultAppsPage *self)
 #endif
 
 static void
+app_info_monitor_changed_cb (CcDefaultAppsPage *self)
+{
+    GListModel *terminal_row_model;
+    gboolean is_terminal1_available;
+
+    terminal_row_model = adw_combo_row_get_model (ADW_COMBO_ROW (self->terminal_row));
+    is_terminal1_available = g_list_model_get_n_items (terminal_row_model) > 0;
+
+    gtk_widget_set_visible (self->terminal_row, is_terminal1_available);
+}
+
+static void
 cc_default_apps_page_dispose (GObject *object)
 {
     CcDefaultAppsPage *self = CC_DEFAULT_APPS_PAGE (object);
@@ -91,6 +105,8 @@ cc_default_apps_page_dispose (GObject *object)
 #ifdef BUILD_WWAN
     g_clear_object (&self->mm_manager);
 #endif
+
+    g_clear_object (&self->app_info_monitor);
 
     G_OBJECT_CLASS (cc_default_apps_page_parent_class)->dispose (object);
 }
@@ -143,4 +159,10 @@ cc_default_apps_page_init (CcDefaultAppsPage *self)
         update_modem_apps_visibility (self);
     }
 #endif
+
+    self->app_info_monitor = g_app_info_monitor_get ();
+    g_signal_connect_object (self->app_info_monitor, "changed", G_CALLBACK (app_info_monitor_changed_cb), self,
+                             G_CONNECT_SWAPPED);
+
+    app_info_monitor_changed_cb (self);
 }
