@@ -29,6 +29,7 @@ struct _CcDefaultAppsRow {
     char *filters;
 
     GListStore *model;
+    GtkWidget *no_apps_label;
 };
 
 G_DEFINE_FINAL_TYPE (CcDefaultAppsRow, cc_default_apps_row, ADW_TYPE_COMBO_ROW)
@@ -204,12 +205,17 @@ cc_default_apps_row_constructed (GObject *object)
     g_autoptr(GAppInfo) default_app = NULL;
     g_autolist(GAppInfo) recommended_apps = NULL;
     GList *l;
+    gboolean has_no_apps;
     g_autoptr(GtkListItemFactory) list_factory = NULL;
     g_autoptr(GtkExpression) name_expr = NULL;
 
     G_OBJECT_CLASS (cc_default_apps_row_parent_class)->constructed (object);
 
     self = CC_DEFAULT_APPS_ROW (object);
+    self->no_apps_label = gtk_label_new (_("No Apps Available"));
+    gtk_widget_add_css_class (self->no_apps_label, "dim-label");
+    adw_action_row_add_suffix (ADW_ACTION_ROW (self), self->no_apps_label);
+
     default_app = g_app_info_get_default_for_type (self->content_type, FALSE);
     recommended_apps = g_app_info_get_recommended_for_type (self->content_type);
     self->model = g_list_store_new (G_TYPE_APP_INFO);
@@ -227,13 +233,8 @@ cc_default_apps_row_constructed (GObject *object)
         g_list_store_append (self->model, app);
     }
 
-    if (g_list_model_get_n_items (G_LIST_MODEL (self->model)) == 0) {
-        GtkWidget *no_apps_label;
-
-        no_apps_label = gtk_label_new (_("No Apps Available"));
-        gtk_widget_add_css_class (no_apps_label, "dim-label");
-        adw_action_row_add_suffix (ADW_ACTION_ROW (self), no_apps_label);
-    }
+    has_no_apps = g_list_model_get_n_items (G_LIST_MODEL (self->model)) == 0;
+    gtk_widget_set_visible (self->no_apps_label, has_no_apps);
 
     list_factory = cc_default_apps_row_create_list_factory (ADW_COMBO_ROW (self));
     adw_combo_row_set_list_factory (ADW_COMBO_ROW (self), list_factory);
