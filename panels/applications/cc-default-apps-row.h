@@ -28,6 +28,5 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (CcDefaultAppsRow, cc_default_apps_row, CC, DEFAULT_APPS_ROW, AdwComboRow);
 GtkListItemFactory *cc_default_apps_row_create_list_factory (AdwComboRow *row);
 GtkExpression *cc_default_apps_row_create_name_expression ();
-void cc_default_apps_row_update_default_app (CcDefaultAppsRow *self);
 
 G_END_DECLS
