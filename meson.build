@@ -414,10 +414,25 @@ shell_inc = include_directories('shell')
 
 subdir('data/icons')
 subdir('po')
+
+desktop_files = []
+
 subdir('panels')
 subdir('shell')
 subdir('global-shortcuts-provider')
 subdir('search-provider')
+
+desktop_file_validate = find_program('desktop-file-validate', required: false)
+if desktop_file_validate.found()
+  foreach desktop_file: desktop_files
+    test(
+      'validate-desktop-@0@'.format(fs.name(desktop_file.full_path())),
+      desktop_file_validate,
+      args: [desktop_file.full_path()],
+      depends: desktop_file
+    )
+  endforeach
+endif
 
 if get_option('tests')
   subdir('tests')

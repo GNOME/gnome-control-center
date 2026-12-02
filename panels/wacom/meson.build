@@ -43,7 +43,7 @@ wacom_gresource = gnome.compile_resources(
 panels_list += cappletname
 desktop = 'gnome-@0@-panel.desktop'.format(cappletname)
 
-i18n.merge_file(
+desktop_files += i18n.merge_file(
          type : 'desktop',
         input : desktop + '.in',
        output : desktop,

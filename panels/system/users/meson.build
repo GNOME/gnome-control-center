@@ -1,5 +1,5 @@
 desktop = 'gnome-users-panel.desktop'
-i18n.merge_file(
+desktop_files += i18n.merge_file(
   type: 'desktop',
   input: desktop + '.in',
   output: desktop,
