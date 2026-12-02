@@ -105,6 +105,34 @@ cc_default_apps_row_finalize (GObject *object)
 }
 
 static void
+populate_applications (CcDefaultAppsRow *self)
+{
+    g_autoptr(GAppInfo) default_app = NULL;
+    g_autolist(GAppInfo) recommended_apps = NULL;
+    GList *l;
+    gboolean has_no_apps;
+
+    default_app = g_app_info_get_default_for_type (self->content_type, FALSE);
+    recommended_apps = g_app_info_get_recommended_for_type (self->content_type);
+
+    /* Add the default separately because it may not be in the list of recommended apps */
+    if (G_IS_APP_INFO (default_app))
+        g_list_store_append (self->model, default_app);
+
+    for (l = recommended_apps; l != NULL; l = l->next) {
+        GAppInfo *app = l->data;
+
+        if (!G_IS_APP_INFO (app) || (default_app != NULL && g_app_info_equal (app, default_app)))
+            continue;
+
+        g_list_store_append (self->model, app);
+    }
+
+    has_no_apps = g_list_model_get_n_items (G_LIST_MODEL (self->model)) == 0;
+    gtk_widget_set_visible (self->no_apps_label, has_no_apps);
+}
+
+static void
 update_checkmark (AdwComboRow *combo_row, GtkListItem *list_item)
 {
     GtkWidget *box;
@@ -202,10 +230,6 @@ static void
 cc_default_apps_row_constructed (GObject *object)
 {
     CcDefaultAppsRow *self;
-    g_autoptr(GAppInfo) default_app = NULL;
-    g_autolist(GAppInfo) recommended_apps = NULL;
-    GList *l;
-    gboolean has_no_apps;
     g_autoptr(GtkListItemFactory) list_factory = NULL;
     g_autoptr(GtkExpression) name_expr = NULL;
 
@@ -216,25 +240,9 @@ cc_default_apps_row_constructed (GObject *object)
     gtk_widget_add_css_class (self->no_apps_label, "dim-label");
     adw_action_row_add_suffix (ADW_ACTION_ROW (self), self->no_apps_label);
 
-    default_app = g_app_info_get_default_for_type (self->content_type, FALSE);
-    recommended_apps = g_app_info_get_recommended_for_type (self->content_type);
     self->model = g_list_store_new (G_TYPE_APP_INFO);
 
-    /* Add the default separately because it may not be in the list of recommended apps */
-    if (G_IS_APP_INFO (default_app))
-        g_list_store_append (self->model, default_app);
-
-    for (l = recommended_apps; l != NULL; l = l->next) {
-        GAppInfo *app = l->data;
-
-        if (!G_IS_APP_INFO (app) || (default_app != NULL && g_app_info_equal (app, default_app)))
-            continue;
-
-        g_list_store_append (self->model, app);
-    }
-
-    has_no_apps = g_list_model_get_n_items (G_LIST_MODEL (self->model)) == 0;
-    gtk_widget_set_visible (self->no_apps_label, has_no_apps);
+    populate_applications (self);
 
     list_factory = cc_default_apps_row_create_list_factory (ADW_COMBO_ROW (self));
     adw_combo_row_set_list_factory (ADW_COMBO_ROW (self), list_factory);
