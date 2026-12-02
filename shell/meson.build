@@ -20,7 +20,7 @@ desktop_conf.set('icon', application_id)
 
 desktop = 'org.gnome.Settings.desktop'
 
-i18n.merge_file(
+desktop_files += i18n.merge_file(
          type : 'desktop',
         input : configure_file(
             input: desktop + '.in',
