@@ -28,6 +28,7 @@ struct _CcDefaultAppsRow {
     char *content_type;
     char *filters;
 
+    GAppInfoMonitor *app_info_monitor;
     GListStore *model;
     GtkWidget *no_apps_label;
 };
@@ -88,6 +89,7 @@ cc_default_apps_row_dispose (GObject *object)
 {
     CcDefaultAppsRow *self = CC_DEFAULT_APPS_ROW (object);
 
+    g_clear_object (&self->app_info_monitor);
     g_clear_object (&self->model);
 
     G_OBJECT_CLASS (cc_default_apps_row_parent_class)->dispose (object);
@@ -168,6 +170,9 @@ populate_applications (CcDefaultAppsRow *self)
     GList *l;
     gboolean has_no_apps;
 
+    g_signal_handlers_block_by_func (self, notify_selected_item_cb, NULL);
+
+    g_list_store_remove_all (self->model);
     default_app = g_app_info_get_default_for_type (self->content_type, FALSE);
     recommended_apps = g_app_info_get_recommended_for_type (self->content_type);
 
@@ -186,6 +191,14 @@ populate_applications (CcDefaultAppsRow *self)
 
     has_no_apps = g_list_model_get_n_items (G_LIST_MODEL (self->model)) == 0;
     gtk_widget_set_visible (self->no_apps_label, has_no_apps);
+
+    g_signal_handlers_unblock_by_func (self, notify_selected_item_cb, NULL);
+}
+
+static void
+app_info_monitor_changed_cb (CcDefaultAppsRow *self)
+{
+    populate_applications (self);
 }
 
 static void
@@ -297,6 +310,10 @@ cc_default_apps_row_constructed (GObject *object)
     adw_action_row_add_suffix (ADW_ACTION_ROW (self), self->no_apps_label);
 
     self->model = g_list_store_new (G_TYPE_APP_INFO);
+
+    self->app_info_monitor = g_app_info_monitor_get ();
+    g_signal_connect_object (self->app_info_monitor, "changed", G_CALLBACK (app_info_monitor_changed_cb), self,
+                             G_CONNECT_SWAPPED);
 
     populate_applications (self);
 
