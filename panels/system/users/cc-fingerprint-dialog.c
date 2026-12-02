@@ -367,7 +367,8 @@ delete_fingerprint (GtkButton *button, gpointer user_data)
 
     stop_identification (self);
 
-    cc_fprintd_device_call_delete_enrolled_finger (self->device, finger_id, G_DBUS_CALL_FLAGS_NONE, -1,
+    cc_fprintd_device_call_delete_enrolled_finger (self->device, finger_id,
+                                                   G_DBUS_CALL_FLAGS_ALLOW_INTERACTIVE_AUTHORIZATION, -1,
                                                    self->cancellable, on_fingerprint_deleted_cb, self);
 }
 
@@ -982,8 +983,8 @@ enroll_finger (CcFingerprintDialog *self, const char *finger_id)
 
     stop_identification (self);
 
-    cc_fprintd_device_call_enroll_start (self->device, finger_id, G_DBUS_CALL_FLAGS_NONE, -1, self->cancellable,
-                                         enroll_start_cb, self);
+    cc_fprintd_device_call_enroll_start (self->device, finger_id, G_DBUS_CALL_FLAGS_ALLOW_INTERACTIVE_AUTHORIZATION, -1,
+                                         self->cancellable, enroll_start_cb, self);
 }
 
 static void

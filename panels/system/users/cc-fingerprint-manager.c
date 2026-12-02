@@ -600,9 +600,9 @@ on_manager_delete_fingers_devices_list_cb (GObject *object, GAsyncResult *res, g
                  user_name);
 
         delete_data->waiting_devices++;
-        cc_fprintd_device_call_delete_enrolled_fingers (device, user_name, G_DBUS_CALL_FLAGS_NONE, -1,
-                                                        g_task_get_cancellable (task), on_fingerprint_deleted_cb,
-                                                        g_object_ref (task));
+        cc_fprintd_device_call_delete_enrolled_fingers (
+            device, user_name, G_DBUS_CALL_FLAGS_ALLOW_INTERACTIVE_AUTHORIZATION, -1, g_task_get_cancellable (task),
+            on_fingerprint_deleted_cb, g_object_ref (task));
     }
 }
 
