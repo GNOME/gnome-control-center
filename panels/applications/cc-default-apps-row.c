@@ -105,6 +105,12 @@ cc_default_apps_row_finalize (GObject *object)
 }
 
 static void
+notify_selected_item_cb (CcDefaultAppsRow *self)
+{
+    cc_default_apps_row_update_default_app (self);
+}
+
+static void
 populate_applications (CcDefaultAppsRow *self)
 {
     g_autoptr(GAppInfo) default_app = NULL;
@@ -251,6 +257,8 @@ cc_default_apps_row_constructed (GObject *object)
     adw_combo_row_set_expression (ADW_COMBO_ROW (self), name_expr);
 
     adw_combo_row_set_model (ADW_COMBO_ROW (self), G_LIST_MODEL (self->model));
+
+    g_signal_connect (self, "notify::selected-item", G_CALLBACK (notify_selected_item_cb), NULL);
 }
 
 static void

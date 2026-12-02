@@ -18,21 +18,18 @@ template $CcDefaultAppsPage: Adw.NavigationPage {
           use-underline: true;
           content-type: "x-scheme-handler/http";
           filters: "text/html;application/xhtml+xml;x-scheme-handler/https";
-          notify::selected-item => $on_row_selected_item_changed();
         }
 
         $CcDefaultAppsRow mail_row {
           title: _("_Mail");
           use-underline: true;
           content-type: "x-scheme-handler/mailto";
-          notify::selected-item => $on_row_selected_item_changed();
         }
 
         $CcDefaultAppsRow calendar_row {
           title: _("_Calendar");
           use-underline: true;
           content-type: "text/calendar";
-          notify::selected-item => $on_row_selected_item_changed();
         }
 
         $CcDefaultAppsRow music_row {
@@ -40,7 +37,6 @@ template $CcDefaultAppsPage: Adw.NavigationPage {
           use-underline: true;
           content-type: "audio/x-vorbis+ogg";
           filters: "audio/*";
-          notify::selected-item => $on_row_selected_item_changed();
         }
 
         $CcDefaultAppsRow video_row {
@@ -48,7 +44,6 @@ template $CcDefaultAppsPage: Adw.NavigationPage {
           use-underline: true;
           content-type: "video/x-ogm+ogg";
           filters: "video/*";
-          notify::selected-item => $on_row_selected_item_changed();
         }
 
         $CcDefaultAppsRow photos_row {
@@ -56,7 +51,6 @@ template $CcDefaultAppsPage: Adw.NavigationPage {
           use-underline: true;
           content-type: "image/jpeg";
           filters: "image/*";
-          notify::selected-item => $on_row_selected_item_changed();
         }
 
         $CcDefaultAppsRow calls_row {
@@ -66,7 +60,6 @@ template $CcDefaultAppsPage: Adw.NavigationPage {
           title: _("Ca_lls");
           use-underline: true;
           content-type: "x-scheme-handler/tel";
-          notify::selected-item => $on_row_selected_item_changed();
         }
 
         $CcDefaultAppsRow sms_row {
@@ -74,7 +67,6 @@ template $CcDefaultAppsPage: Adw.NavigationPage {
           title: _("_SMS");
           use-underline: true;
           content-type: "x-scheme-handler/sms";
-          notify::selected-item => $on_row_selected_item_changed();
         }
       }
 
