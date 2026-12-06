@@ -29,25 +29,25 @@
 # Enrico Nicoletto <hiko@duck.com>, 2012-2016, 2018-2019, 2021-2022.
 # Leônidas Araújo <leorusvellt@hotmail.com>, 2022-2024.
 # Jhonata Fernandes <fjhonata14@gmail.com>, 2024.
-# Juliano de Souza Camargo <julianosc@pm.me>, 2025-2026.
 # Álvaro Burns <>, 2025-2026.
 # Rafael Fontenelle <rafaelff@gnome.org>, 2012-2026.
+# Juliano de Souza Camargo <julianosc@pm.me>, 2025-2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: gnome-control-center\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnome-control-center/"
 "issues\n"
-"POT-Creation-Date: 2026-08-31 11:11+0000\n"
-"PO-Revision-Date: 2026-09-03 16:52-0300\n"
-"Last-Translator: Rafael Fontenelle <rafaelff@gnome.org>\n"
+"POT-Creation-Date: 2026-11-23 13:46+0000\n"
+"PO-Revision-Date: 2026-12-06 09:45-0300\n"
+"Last-Translator: Juliano de Souza Camargo <julianosc@pm.me>\n"
 "Language-Team: Brazilian Portuguese <https://br.gnome.org/traducao/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Gtranslator 50.0\n"
+"X-Generator: Gtranslator 51.0\n"
 "X-DamnedLies-Scope: partial\n"
 "X-Project-Style: gnome\n"
 "X-DL-Team: pt_BR\n"
@@ -496,7 +496,7 @@ msgstr "Sistema de arquivos"
 #: panels/applications/cc-applications-panel.c:839
 #: panels/keyboard/01-launchers.xml.in:6
 #: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:8 shell/cc-window.blp:20
-#: shell/cc-window.c:827 shell/org.gnome.Settings.desktop.in:2
+#: shell/cc-window.c:792 shell/org.gnome.Settings.desktop.in:2
 msgid "Settings"
 msgstr "Configurações"
 
@@ -1125,7 +1125,7 @@ msgid "Bluetooth is disabled when airplane mode is on"
 msgstr "O Bluetooth é desativado quando o modo avião está ativado"
 
 # Traduções viáveis são "Modo avião", "Modo voo" ou até "Modo de avião". Achei por melhor manter a primeira opção
-#: panels/bluetooth/cc-bluetooth-panel.blp:52 panels/wwan/cc-wwan-panel.blp:59
+#: panels/bluetooth/cc-bluetooth-panel.blp:52 panels/wwan/cc-wwan-panel.blp:58
 msgid "_Turn Off Airplane Mode"
 msgstr "_Desligar o modo avião"
 
@@ -2505,7 +2505,7 @@ msgstr "Layout padrão"
 
 #: panels/keyboard/cc-keyboard-panel.c:65
 #: panels/universal-access/cc-cursor-size-page.c:78
-#: panels/universal-access/cc-ua-seeing-page.c:116
+#: panels/universal-access/cc-ua-seeing-page.c:150
 msgid "Default"
 msgstr "Padrão"
 
@@ -2606,7 +2606,7 @@ msgstr ""
 #: panels/sound/cc-alert-chooser-page.blp:14
 #: panels/sound/cc-alert-chooser-page.c:314
 #: panels/universal-access/cc-ua-zoom-page.blp:240
-#: panels/wwan/cc-wwan-apn-dialog.blp:224
+#: panels/wwan/cc-wwan-apn-dialog.blp:226
 msgid "None"
 msgstr "Nenhum"
 
@@ -2615,7 +2615,7 @@ msgid "Shortcut Disabled"
 msgstr "Atalhos do teclado desabilitado"
 
 #: panels/keyboard/cc-keyboard-shortcut-editor.blp:125
-#: panels/wwan/cc-wwan-apn-dialog.blp:75
+#: panels/wwan/cc-wwan-apn-dialog.blp:77
 msgid "Name"
 msgstr "Nome"
 
@@ -3077,7 +3077,7 @@ msgid "Proxy"
 msgstr "Proxy"
 
 #: panels/network/cc-net-proxy-page.blp:24
-#: panels/wwan/cc-wwan-apn-dialog.blp:37
+#: panels/wwan/cc-wwan-apn-dialog.blp:39
 msgid "_Save"
 msgstr "_Salvar"
 
@@ -3209,7 +3209,7 @@ msgstr "Nome da rede"
 #: panels/printers/pp-jobs-dialog.blp:171
 #: panels/printers/pp-new-printer-dialog.ui:300
 #: panels/system/users/cc-add-user-dialog.blp:89
-#: panels/wwan/cc-wwan-apn-dialog.blp:150
+#: panels/wwan/cc-wwan-apn-dialog.blp:152
 msgid "Password"
 msgstr "Senha"
 
@@ -3339,7 +3339,7 @@ msgid "Make sure you have a Wi-Fi adapter plugged and turned on"
 msgstr "Certifique-se de que você tenha um adaptador Wi-Fi conectado e ligado"
 
 # Traduções viáveis são "Modo avião", "Modo voo" ou até "Modo de avião". Achei por melhor manter a primeira opção
-#: panels/network/cc-wifi-panel.blp:68 panels/wwan/cc-wwan-panel.blp:52
+#: panels/network/cc-wifi-panel.blp:68 panels/wwan/cc-wwan-panel.blp:51
 msgid "Airplane Mode On"
 msgstr "Modo avião ligado"
 
@@ -5044,30 +5044,30 @@ msgstr "No-break"
 msgid "Battery Level"
 msgstr "Nível de bateria"
 
-#: panels/power/cc-power-panel.c:492
+#: panels/power/cc-power-panel.c:497
 msgid "Suspend"
 msgstr "Suspender"
 
-#: panels/power/cc-power-panel.c:493
+#: panels/power/cc-power-panel.c:498
 msgid "Power Off"
 msgstr "Desligar"
 
-#: panels/power/cc-power-panel.c:494
+#: panels/power/cc-power-panel.c:499
 msgid "Hibernate"
 msgstr "Hibernar"
 
 # "Comportamento do botão de energia"
-#: panels/power/cc-power-panel.c:495
+#: panels/power/cc-power-panel.c:500
 msgid "Nothing"
 msgstr "Nenhum"
 
-#: panels/power/cc-power-panel.c:807
+#: panels/power/cc-power-panel.c:812
 msgid "Performance mode temporarily disabled due to high operating temperature"
 msgstr ""
 "Modo de desempenho temporariamente desabilitado devido à alta temperatura de "
 "operação"
 
-#: panels/power/cc-power-panel.c:809
+#: panels/power/cc-power-panel.c:814
 msgid ""
 "Lap detected: performance mode temporarily unavailable. Move the device to a "
 "stable surface to restore."
@@ -5075,11 +5075,11 @@ msgstr ""
 "Superfície instável detectada: modo de desempenho temporariamente "
 "indisponível. Coloque o dispositivo em uma superfície estável para restaurar."
 
-#: panels/power/cc-power-panel.c:811
+#: panels/power/cc-power-panel.c:816
 msgid "Performance mode temporarily disabled"
 msgstr "Modo de desempenho temporariamente desabilitado"
 
-#: panels/power/cc-power-panel.c:850
+#: panels/power/cc-power-panel.c:855
 msgid ""
 "Power saver enabled due to low battery. Previous mode will be restored when "
 "battery is charged."
@@ -5088,13 +5088,13 @@ msgstr ""
 "anterior será restaurado quando a bateria estiver suficientemente carregada."
 
 #. translators: "%s" is an application name
-#: panels/power/cc-power-panel.c:855
+#: panels/power/cc-power-panel.c:860
 #, c-format
 msgid "Power Saver mode activated by “%s”"
 msgstr "Modo de economia de energia ativado por “%s”"
 
 #. translators: "%s" is an application name
-#: panels/power/cc-power-panel.c:859
+#: panels/power/cc-power-panel.c:864
 #, c-format
 msgid "Performance mode activated by “%s”"
 msgstr "Modo de desempenho ativado por “%s”"
@@ -5393,7 +5393,7 @@ msgstr "Domínio"
 #. Translators: This is a username on a print server.
 #: panels/printers/pp-jobs-dialog.blp:157
 #: panels/printers/pp-new-printer-dialog.ui:280
-#: panels/wwan/cc-wwan-apn-dialog.blp:127
+#: panels/wwan/cc-wwan-apn-dialog.blp:129
 msgid "Username"
 msgstr "Nome de usuário"
 
@@ -5479,7 +5479,7 @@ msgstr "O servidor requer autenticação"
 #: panels/printers/pp-new-printer-dialog.ui:78
 #: panels/system/users/cc-fingerprint-dialog.blp:15
 #: panels/wacom/cc-wacom-stylus-page.c:389
-#: panels/wwan/cc-wwan-apn-dialog.blp:18
+#: panels/wwan/cc-wwan-apn-dialog.blp:20
 msgid "Back"
 msgstr "Voltar"
 
@@ -5681,7 +5681,7 @@ msgstr "Fabricante"
 
 #. Translators: This is the label of the button that opens the Jobs Dialog.
 #: panels/printers/pp-printer-entry.blp:35
-#: panels/printers/pp-printer-entry.c:465
+#: panels/printers/pp-printer-entry.c:467
 msgid "No Active Jobs"
 msgstr "Sem trabalhos ativos"
 
@@ -5729,7 +5729,7 @@ msgid "Remove Printer"
 msgstr "Remover impressora"
 
 #. Translators: This is the label of the button that opens the Jobs Dialog.
-#: panels/printers/pp-printer-entry.c:468
+#: panels/printers/pp-printer-entry.c:470
 #, c-format
 msgid "%u Job"
 msgid_plural "%u Jobs"
@@ -5737,113 +5737,113 @@ msgstr[0] "%u trabalho"
 msgstr[1] "%u trabalhos"
 
 #. Translators: Name of job which makes printer to clean its heads
-#: panels/printers/pp-printer-entry.c:575
+#: panels/printers/pp-printer-entry.c:577
 msgid "Clean print heads"
 msgstr "Limpeza cabeças de impressão"
 
 #. Translators: The printer is low on toner
-#: panels/printers/pp-printer-entry.c:633
+#: panels/printers/pp-printer-entry.c:635
 msgid "Low on toner"
 msgstr "Com pouco toner"
 
 #. Translators: The printer has no toner left
-#: panels/printers/pp-printer-entry.c:635
+#: panels/printers/pp-printer-entry.c:637
 msgid "Out of toner"
 msgstr "Sem toner"
 
 #. Translators: "Developer" is a chemical for photo development,
 #. * http://en.wikipedia.org/wiki/Photographic_developer
-#: panels/printers/pp-printer-entry.c:638
+#: panels/printers/pp-printer-entry.c:640
 msgid "Low on developer"
 msgstr "Com pouco revelador"
 
 #. Translators: "Developer" is a chemical for photo development,
 #. * http://en.wikipedia.org/wiki/Photographic_developer
-#: panels/printers/pp-printer-entry.c:641
+#: panels/printers/pp-printer-entry.c:643
 msgid "Out of developer"
 msgstr "Sem revelador"
 
 #. Translators: "marker" is one color bin of the printer
-#: panels/printers/pp-printer-entry.c:643
+#: panels/printers/pp-printer-entry.c:645
 msgid "Low on a marker supply"
 msgstr "Pouco suprimento de marcador"
 
 #. Translators: "marker" is one color bin of the printer
-#: panels/printers/pp-printer-entry.c:645
+#: panels/printers/pp-printer-entry.c:647
 msgid "Out of a marker supply"
 msgstr "Sem suprimento de marcador"
 
 #. Translators: One or more covers on the printer are open
-#: panels/printers/pp-printer-entry.c:647
+#: panels/printers/pp-printer-entry.c:649
 msgid "Open cover"
 msgstr "Abrir capa"
 
 #. Translators: One or more doors on the printer are open
-#: panels/printers/pp-printer-entry.c:649
+#: panels/printers/pp-printer-entry.c:651
 msgid "Open door"
 msgstr "Abrir porta"
 
 #. Translators: At least one input tray is low on media
-#: panels/printers/pp-printer-entry.c:651
+#: panels/printers/pp-printer-entry.c:653
 msgid "Low on paper"
 msgstr "Com pouco papel"
 
 #. Translators: At least one input tray is empty
-#: panels/printers/pp-printer-entry.c:653
+#: panels/printers/pp-printer-entry.c:655
 msgid "Out of paper"
 msgstr "Sem papel"
 
 #. Translators: The printer is offline
-#: panels/printers/pp-printer-entry.c:655
+#: panels/printers/pp-printer-entry.c:657
 msgctxt "printer state"
 msgid "Offline"
 msgstr "Desconectado"
 
 #. Translators: Someone has stopped the Printer
 #. Translators: Printer's state (no jobs can be processed)
-#: panels/printers/pp-printer-entry.c:657
-#: panels/printers/pp-printer-entry.c:770
+#: panels/printers/pp-printer-entry.c:659
+#: panels/printers/pp-printer-entry.c:772
 msgctxt "printer state"
 msgid "Stopped"
 msgstr "Parado"
 
 #. Translators: The printer marker supply waste receptacle is almost full
 #.
-#: panels/printers/pp-printer-entry.c:660
+#: panels/printers/pp-printer-entry.c:662
 msgid "Waste receptacle almost full"
 msgstr "Recipiente de descarte quase cheio"
 
 #. Translators: The printer marker supply waste receptacle is full
-#: panels/printers/pp-printer-entry.c:662
+#: panels/printers/pp-printer-entry.c:664
 msgid "Waste receptacle full"
 msgstr "Recipiente de descarte cheio"
 
 #. Translators: Optical photo conductors are used in laser printers
 #.
-#: panels/printers/pp-printer-entry.c:665
+#: panels/printers/pp-printer-entry.c:667
 msgid "The optical photo conductor is near end of life"
 msgstr "O condutor de foto ótica está quase no fim da vida"
 
 #. Translators: Optical photo conductors are used in laser
 #. printers
-#: panels/printers/pp-printer-entry.c:668
+#: panels/printers/pp-printer-entry.c:670
 msgid "The optical photo conductor is no longer functioning"
 msgstr "O condutor de foto ótica não está funcionando"
 
 #. Translators: Printer's state (can start new job without waiting)
-#: panels/printers/pp-printer-entry.c:758
+#: panels/printers/pp-printer-entry.c:760
 msgctxt "printer state"
 msgid "Ready"
 msgstr "Pronto"
 
 #. Translators: Printer's state (printer is ready but doesn't accept new jobs)
-#: panels/printers/pp-printer-entry.c:761
+#: panels/printers/pp-printer-entry.c:763
 msgctxt "printer state"
 msgid "Does not accept jobs"
 msgstr "Não aceita trabalhos"
 
 #. Translators: Printer's state (jobs are processing)
-#: panels/printers/pp-printer-entry.c:766
+#: panels/printers/pp-printer-entry.c:768
 msgctxt "printer state"
 msgid "Processing"
 msgstr "Processando"
@@ -7750,8 +7750,9 @@ msgstr "_Senha"
 msgid "_Generate New Password"
 msgstr "_Gerar nova senha"
 
-#: panels/system/remote-desktop/cc-desktop-sharing-page.blp:129
-#: panels/system/remote-desktop/cc-remote-login-page.blp:120
+#. Translators: "Fingerprint" refers to verifying a TLS/cryptographic key fingerprint for Remote Desktop, not a fingerprint scanner for user authentication.
+#: panels/system/remote-desktop/cc-desktop-sharing-page.blp:130
+#: panels/system/remote-desktop/cc-remote-login-page.blp:121
 msgid "_Verify Fingerprint"
 msgstr "_Verificar impressão digital"
 
@@ -7833,7 +7834,7 @@ msgstr "_Secure Shell"
 
 #: panels/system/secure-shell/cc-secure-shell-page.blp:35
 msgid "SSH Login _Command"
-msgstr "_Comando de início de seção SSH"
+msgstr "_Comando de início de sessão SSH"
 
 #: panels/system/secure-shell/cc-secure-shell-page.c:53
 msgid "Command copied to clipboard"
@@ -7884,7 +7885,7 @@ msgstr ""
 
 #: panels/system/users/cc-add-user-dialog.blp:93
 msgid "User sets password on _first login"
-msgstr "Os usuário definem a senha no _primeiro início de seção"
+msgstr "Os usuário definem a senha no _primeiro início de sessão"
 
 #: panels/system/users/cc-add-user-dialog.blp:105
 msgid "Set password n_ow"
@@ -8006,12 +8007,12 @@ msgstr "Nenhuma forma suportada para autenticar neste domínio"
 #: panels/system/users/cc-enterprise-login-dialog.c:270
 #: panels/system/users/cc-enterprise-login-dialog.c:437
 msgid "That login name didn’t work"
-msgstr "Esse nome início de seção não funcionou"
+msgstr "Esse nome início de sessão não funcionou"
 
 #: panels/system/users/cc-enterprise-login-dialog.c:275
 #: panels/system/users/cc-enterprise-login-dialog.c:442
 msgid "That login password didn’t work"
-msgstr "Essa senha de início de seção não funcionou"
+msgstr "Essa senha de início de sessão não funcionou"
 
 #: panels/system/users/cc-enterprise-login-dialog.c:280
 msgid "That hostname didn’t work"
@@ -8648,7 +8649,7 @@ msgstr "Médio"
 
 #: panels/universal-access/cc-cursor-size-page.c:79
 #: panels/universal-access/cc-ua-mouse-page.blp:128
-#: panels/universal-access/cc-ua-seeing-page.c:116
+#: panels/universal-access/cc-ua-seeing-page.c:150
 msgid "Large"
 msgstr "Grande"
 
@@ -8945,32 +8946,32 @@ msgstr "Texto de amostra"
 
 #. translators: the labels will read:
 #. * Cursor Size: Default
-#: panels/universal-access/cc-ua-seeing-page.c:197
+#: panels/universal-access/cc-ua-seeing-page.c:211
 msgctxt "cursor size"
 msgid "Default"
 msgstr "Padrão"
 
-#: panels/universal-access/cc-ua-seeing-page.c:200
+#: panels/universal-access/cc-ua-seeing-page.c:214
 msgctxt "cursor size"
 msgid "Medium"
 msgstr "Médio"
 
-#: panels/universal-access/cc-ua-seeing-page.c:203
+#: panels/universal-access/cc-ua-seeing-page.c:217
 msgctxt "cursor size"
 msgid "Large"
 msgstr "Grande"
 
-#: panels/universal-access/cc-ua-seeing-page.c:206
+#: panels/universal-access/cc-ua-seeing-page.c:220
 msgctxt "cursor size"
 msgid "Larger"
 msgstr "Maior"
 
-#: panels/universal-access/cc-ua-seeing-page.c:209
+#: panels/universal-access/cc-ua-seeing-page.c:223
 msgctxt "cursor size"
 msgid "Largest"
 msgstr "Gigante"
 
-#: panels/universal-access/cc-ua-seeing-page.c:212
+#: panels/universal-access/cc-ua-seeing-page.c:226
 #, c-format
 msgid "%d pixel"
 msgid_plural "%d pixels"
@@ -9827,27 +9828,27 @@ msgstr ""
 msgid "Access Points"
 msgstr "Pontos de acesso"
 
-#: panels/wwan/cc-wwan-apn-dialog.blp:29
+#: panels/wwan/cc-wwan-apn-dialog.blp:31
 msgid "Add"
 msgstr "Adicionar"
 
-#: panels/wwan/cc-wwan-apn-dialog.blp:101
+#: panels/wwan/cc-wwan-apn-dialog.blp:103
 msgid "APN"
 msgstr "APN"
 
-#: panels/wwan/cc-wwan-apn-dialog.blp:175
+#: panels/wwan/cc-wwan-apn-dialog.blp:177
 msgid "APN Type"
 msgstr "Tipo de APN"
 
-#: panels/wwan/cc-wwan-apn-dialog.blp:191
+#: panels/wwan/cc-wwan-apn-dialog.blp:193
 msgid "Internet"
 msgstr "Internet"
 
-#: panels/wwan/cc-wwan-apn-dialog.blp:192
+#: panels/wwan/cc-wwan-apn-dialog.blp:194
 msgid "Attach"
 msgstr "Anexar"
 
-#: panels/wwan/cc-wwan-apn-dialog.blp:206
+#: panels/wwan/cc-wwan-apn-dialog.blp:208
 msgid "Auth Type"
 msgstr "Tipo de autenticação"
 
@@ -10335,27 +10336,27 @@ msgstr "Atualizar provedores de rede"
 msgid "Enable Mobile Network"
 msgstr "Habilitar rede móvel"
 
-#: panels/wwan/cc-wwan-panel.blp:41
+#: panels/wwan/cc-wwan-panel.blp:40
 msgid "No WWAN Adapter Found"
 msgstr "Nenhum adaptador WWAN localizado"
 
-#: panels/wwan/cc-wwan-panel.blp:42
+#: panels/wwan/cc-wwan-panel.blp:41
 msgid "Make sure you have a Wireless Wan/Cellular device"
 msgstr "Certifique-se de que você tenha um dispositivo celular/WAN sem fio"
 
-#: panels/wwan/cc-wwan-panel.blp:53
+#: panels/wwan/cc-wwan-panel.blp:52
 msgid "Wireless Wan is disabled when airplane mode is on"
 msgstr "Ao ligar o modo avião, a rede sem fio é desligada"
 
-#: panels/wwan/cc-wwan-panel.blp:74
+#: panels/wwan/cc-wwan-panel.blp:73
 msgid "Loading Devices"
 msgstr "Carregando dispositivos"
 
-#: panels/wwan/cc-wwan-panel.blp:99
+#: panels/wwan/cc-wwan-panel.blp:98
 msgid "Data Connection"
 msgstr "Conexão de dados"
 
-#: panels/wwan/cc-wwan-panel.blp:100
+#: panels/wwan/cc-wwan-panel.blp:99
 msgid "SIM card used for internet"
 msgstr "Cartão SIM usado para internet"
 
