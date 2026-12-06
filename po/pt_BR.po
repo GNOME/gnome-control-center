@@ -30,24 +30,24 @@
 # Leônidas Araújo <leorusvellt@hotmail.com>, 2022-2024.
 # Jhonata Fernandes <fjhonata14@gmail.com>, 2024.
 # Rafael Fontenelle <rafaelff@gnome.org>, 2012-2026.
-# Juliano de Souza Camargo <julianosc@pm.me>, 2025-2026.
 # Álvaro Burns <>, 2025-2026.
+# Juliano de Souza Camargo <julianosc@pm.me>, 2025-2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: gnome-control-center\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnome-control-center/"
 "issues\n"
-"POT-Creation-Date: 2026-02-09 08:54+0000\n"
-"PO-Revision-Date: 2026-02-09 18:13-0300\n"
-"Last-Translator: Álvaro Burns <>\n"
+"POT-Creation-Date: 2026-11-23 10:23+0000\n"
+"PO-Revision-Date: 2026-12-06 09:39-0300\n"
+"Last-Translator: Juliano de Souza Camargo <julianosc@pm.me>\n"
 "Language-Team: Brazilian Portuguese <https://br.gnome.org/traducao/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Gtranslator 49.0\n"
+"X-Generator: Gtranslator 51.0\n"
 "X-DamnedLies-Scope: partial\n"
 "X-Project-Style: gnome\n"
 "X-DL-Team: pt_BR\n"
@@ -73,7 +73,7 @@ msgstr "Adicionar atalhos de teclado"
 #: panels/keyboard/cc-keyboard-shortcut-dialog.blp:144
 #: panels/keyboard/cc-keyboard-shortcut-editor.blp:13
 #: panels/network/cc-net-proxy-page.blp:15
-#: panels/network/cc-wifi-hotspot-dialog.blp:122
+#: panels/network/cc-wifi-hotspot-dialog.blp:129
 #: panels/network/cc-wifi-panel.blp:180
 #: panels/network/connection-editor/ce-page-details.c:89
 #: panels/network/connection-editor/connection-editor.blp:17
@@ -275,7 +275,7 @@ msgstr "Recebe pesquisa do sistema e envia resultados"
 #: panels/keyboard/keyboard-shortcuts.c:367 panels/network/panel-common.c:336
 #: panels/system/users/cc-user-page.c:368
 #: panels/system/users/cc-user-page.c:753 panels/wwan/cc-wwan-device-page.c:483
-#: subprojects/gvc/gvc-mixer-control.c:1910
+#: subprojects/gvc/gvc-mixer-control.c:1919
 msgid "Disabled"
 msgstr "Desabilitado"
 
@@ -510,8 +510,8 @@ msgstr "Sistema de arquivos"
 
 #: panels/applications/cc-applications-panel.c:897
 #: panels/keyboard/01-launchers.xml.in:6
-#: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:7 shell/cc-window.blp:20
-#: shell/cc-window.c:804 shell/org.gnome.Settings.desktop.in:2
+#: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:8 shell/cc-window.blp:20
+#: shell/cc-window.c:842 shell/org.gnome.Settings.desktop.in:2
 msgid "Settings"
 msgstr "Configurações"
 
@@ -3198,7 +3198,7 @@ msgstr "Nome da rede"
 
 #. Translators: This is a password needed for printing.
 #: panels/network/cc-qr-code-dialog.blp:64
-#: panels/network/cc-wifi-hotspot-dialog.blp:79
+#: panels/network/cc-wifi-hotspot-dialog.blp:83
 #: panels/printers/pp-jobs-dialog.blp:171
 #: panels/printers/pp-new-printer-dialog.ui:300
 #: panels/system/users/cc-add-user-dialog.blp:89
@@ -3268,15 +3268,15 @@ msgstr ""
 "fazer isso, você deve ter uma conexão com a Internet através de uma fonte "
 "diferente de Wi-Fi."
 
-#: panels/network/cc-wifi-hotspot-dialog.blp:92
+#: panels/network/cc-wifi-hotspot-dialog.blp:96
 msgid "Generate Random Password"
 msgstr "Gerar senha aleatória"
 
-#: panels/network/cc-wifi-hotspot-dialog.blp:93
+#: panels/network/cc-wifi-hotspot-dialog.blp:97
 msgid "Autogenerate Password"
 msgstr "Gerar senha automaticamente"
 
-#: panels/network/cc-wifi-hotspot-dialog.blp:128
+#: panels/network/cc-wifi-hotspot-dialog.blp:135
 msgid "_Turn On"
 msgstr "_Ligar"
 
@@ -3738,9 +3738,9 @@ msgstr "WireGuard"
 #: panels/privacy/firmware-security/cc-firmware-security-dialog.c:167
 #: panels/sound/cc-alert-chooser-page.c:350
 #: panels/system/about/cc-about-page.c:73
-#: panels/system/about/cc-system-details-window.c:286
-#: panels/system/about/cc-system-details-window.c:338
-#: panels/system/about/cc-system-details-window.c:837
+#: panels/system/about/cc-system-details-window.c:290
+#: panels/system/about/cc-system-details-window.c:342
+#: panels/system/about/cc-system-details-window.c:872
 #: panels/wwan/cc-wwan-details-dialog.c:101
 msgid "Unknown"
 msgstr "Desconhecido"
@@ -4148,7 +4148,7 @@ msgid "seconds"
 msgstr "segundos"
 
 #: panels/network/connection-editor/wireguard-peer.blp:227
-#: panels/universal-access/cc-ua-seeing-page.blp:115
+#: panels/universal-access/cc-ua-seeing-page.blp:109
 msgid "Apply"
 msgstr "Aplicar"
 
@@ -5024,48 +5024,48 @@ msgstr ""
 "É recomendável manter a suspensão automática habilitada."
 
 #. TRANSLATORS: This is the same title as the title from the .ui file, but without mnemonic
-#: panels/power/cc-power-panel.c:208
+#: panels/power/cc-power-panel.c:228
 msgid "Power Saving"
 msgstr "Economia de energia"
 
-#: panels/power/cc-power-panel.c:304
+#: panels/power/cc-power-panel.c:328
 msgid "Battery Levels"
 msgstr "Níveis de bateria"
 
 #. Translators: UPS is an Uninterruptible Power Supply:
 #. * https://en.wikipedia.org/wiki/Uninterruptible_power_supply
-#: panels/power/cc-power-panel.c:309
+#: panels/power/cc-power-panel.c:333
 msgid "UPS"
 msgstr "No-break"
 
-#: panels/power/cc-power-panel.c:312
+#: panels/power/cc-power-panel.c:336
 msgid "Battery Level"
 msgstr "Nível de bateria"
 
-#: panels/power/cc-power-panel.c:562
+#: panels/power/cc-power-panel.c:580
 msgid "Suspend"
 msgstr "Suspender"
 
-#: panels/power/cc-power-panel.c:563
+#: panels/power/cc-power-panel.c:581
 msgid "Power Off"
 msgstr "Desligar"
 
-#: panels/power/cc-power-panel.c:564
+#: panels/power/cc-power-panel.c:582
 msgid "Hibernate"
 msgstr "Hibernar"
 
 # "Comportamento do botão de energia"
-#: panels/power/cc-power-panel.c:565
+#: panels/power/cc-power-panel.c:583
 msgid "Nothing"
 msgstr "Nenhum"
 
-#: panels/power/cc-power-panel.c:870
+#: panels/power/cc-power-panel.c:967
 msgid "Performance mode temporarily disabled due to high operating temperature"
 msgstr ""
 "Modo de desempenho temporariamente desabilitado devido à alta temperatura de "
 "operação"
 
-#: panels/power/cc-power-panel.c:872
+#: panels/power/cc-power-panel.c:969
 msgid ""
 "Lap detected: performance mode temporarily unavailable. Move the device to a "
 "stable surface to restore."
@@ -5073,11 +5073,11 @@ msgstr ""
 "Superfície instável detectada: modo de desempenho temporariamente "
 "indisponível. Coloque o dispositivo em uma superfície estável para restaurar."
 
-#: panels/power/cc-power-panel.c:874
+#: panels/power/cc-power-panel.c:971
 msgid "Performance mode temporarily disabled"
 msgstr "Modo de desempenho temporariamente desabilitado"
 
-#: panels/power/cc-power-panel.c:916
+#: panels/power/cc-power-panel.c:1013
 msgid ""
 "Power saver enabled due to low battery. Previous mode will be restored when "
 "battery is charged."
@@ -5086,13 +5086,13 @@ msgstr ""
 "anterior será restaurado quando a bateria estiver suficientemente carregada."
 
 #. translators: "%s" is an application name
-#: panels/power/cc-power-panel.c:924
+#: panels/power/cc-power-panel.c:1021
 #, c-format
 msgid "Power Saver mode activated by “%s”"
 msgstr "Modo de economia de energia ativado por “%s”"
 
 #. translators: "%s" is an application name
-#: panels/power/cc-power-panel.c:928
+#: panels/power/cc-power-panel.c:1025
 #, c-format
 msgid "Performance mode activated by “%s”"
 msgstr "Modo de desempenho ativado por “%s”"
@@ -6374,11 +6374,11 @@ msgstr ""
 "A segurança do dispositivo está disponível apenas em hardware físico. Nenhum "
 "hardware físico foi detectado."
 
-#: panels/privacy/firmware-security/cc-firmware-security-page.blp:160
+#: panels/privacy/firmware-security/cc-firmware-security-page.blp:162
 msgid "Security Events"
 msgstr "Eventos de segurança"
 
-#: panels/privacy/firmware-security/cc-firmware-security-page.blp:167
+#: panels/privacy/firmware-security/cc-firmware-security-page.blp:169
 msgid "No Events"
 msgstr "Sem eventos"
 
@@ -7270,41 +7270,41 @@ msgstr "Virtualização"
 msgid "Kernel Version"
 msgstr "Verificação do kernel"
 
-#: panels/system/about/cc-system-details-window.c:312
+#: panels/system/about/cc-system-details-window.c:316
 msgid "Graphics"
 msgstr "Gráficos"
 
-#: panels/system/about/cc-system-details-window.c:314
+#: panels/system/about/cc-system-details-window.c:318
 #, c-format
 msgid "Graphics %d"
 msgstr "Gráficos %d"
 
 #. translators: This is the type of architecture for the OS
-#: panels/system/about/cc-system-details-window.c:356
+#: panels/system/about/cc-system-details-window.c:360
 #, c-format
 msgid "64-bit"
 msgstr "64 bits"
 
 #. translators: This is the type of architecture for the OS
-#: panels/system/about/cc-system-details-window.c:359
+#: panels/system/about/cc-system-details-window.c:363
 #, c-format
 msgid "32-bit"
 msgstr "32 bits"
 
-#: panels/system/about/cc-system-details-window.c:611
+#: panels/system/about/cc-system-details-window.c:646
 msgid "Wayland"
 msgstr "Wayland"
 
-#: panels/system/about/cc-system-details-window.c:613
+#: panels/system/about/cc-system-details-window.c:648
 msgctxt "Windowing system (Wayland, or Unknown)"
 msgid "Unknown"
 msgstr "Desconhecido"
 
-#: panels/system/about/cc-system-details-window.c:781
+#: panels/system/about/cc-system-details-window.c:816
 msgid "**Windowing System:**"
 msgstr "**Sistema de janelas:**"
 
-#: panels/system/about/cc-system-details-window.c:797
+#: panels/system/about/cc-system-details-window.c:832
 msgid "Details copied to clipboard"
 msgstr "Detalhes copiados para a área de transferência"
 
@@ -7764,8 +7764,9 @@ msgstr "_Senha"
 msgid "_Generate New Password"
 msgstr "_Gerar nova senha"
 
-#: panels/system/remote-desktop/cc-desktop-sharing-page.blp:140
-#: panels/system/remote-desktop/cc-remote-login-page.blp:131
+#. Translators: "Fingerprint" refers to verifying a TLS/cryptographic key fingerprint for Remote Desktop, not a fingerprint scanner for user authentication.
+#: panels/system/remote-desktop/cc-desktop-sharing-page.blp:141
+#: panels/system/remote-desktop/cc-remote-login-page.blp:132
 msgid "_Verify Fingerprint"
 msgstr "_Verificar impressão digital"
 
@@ -7847,7 +7848,7 @@ msgstr "_Secure Shell"
 
 #: panels/system/secure-shell/cc-secure-shell-page.blp:35
 msgid "SSH Login _Command"
-msgstr "_Comando de início de seção SSH"
+msgstr "_Comando de início de sessão SSH"
 
 #: panels/system/secure-shell/cc-secure-shell-page.c:53
 msgid "Command copied to clipboard"
@@ -7898,7 +7899,7 @@ msgstr ""
 
 #: panels/system/users/cc-add-user-dialog.blp:93
 msgid "User sets password on _first login"
-msgstr "Os usuário definem a senha no _primeiro início de seção"
+msgstr "Os usuário definem a senha no _primeiro início de sessão"
 
 #: panels/system/users/cc-add-user-dialog.blp:105
 msgid "Set password n_ow"
@@ -8020,12 +8021,12 @@ msgstr "Nenhuma forma suportada para autenticar neste domínio"
 #: panels/system/users/cc-enterprise-login-dialog.c:300
 #: panels/system/users/cc-enterprise-login-dialog.c:489
 msgid "That login name didn’t work"
-msgstr "Esse nome início de seção não funcionou"
+msgstr "Esse nome início de sessão não funcionou"
 
 #: panels/system/users/cc-enterprise-login-dialog.c:307
 #: panels/system/users/cc-enterprise-login-dialog.c:496
 msgid "That login password didn’t work"
-msgstr "Essa senha de início de seção não funcionou"
+msgstr "Essa senha de início de sessão não funcionou"
 
 #: panels/system/users/cc-enterprise-login-dialog.c:314
 msgid "That hostname didn’t work"
@@ -8882,87 +8883,87 @@ msgstr ""
 "Ativa ou desativa as animações com movimento reduzido em toda a interface do "
 "usuário"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:67
+#: panels/universal-access/cc-ua-seeing-page.blp:61
 msgid "_Text Size"
 msgstr "_Tamanho do texto"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:74
+#: panels/universal-access/cc-ua-seeing-page.blp:68
 msgid "_Cursor Size"
 msgstr "Tamanho do _cursor"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:75
+#: panels/universal-access/cc-ua-seeing-page.blp:69
 msgid "Increase the size of the cursor"
 msgstr "Aumenta o tamanho do cursor"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:81
+#: panels/universal-access/cc-ua-seeing-page.blp:75
 msgid "_Sound Keys"
 msgstr "Teclas _sonorizadas"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:82
+#: panels/universal-access/cc-ua-seeing-page.blp:76
 msgid "Beep when Num Lock or Caps Lock are turned on or off"
 msgstr "Soa um bipe quando Num Lock ou Caps Lock são ativados ou desativados"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:87
+#: panels/universal-access/cc-ua-seeing-page.blp:81
 msgid "Always Show Scroll_bars"
 msgstr "Sempre mostrar _barras de rolagem"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:88
+#: panels/universal-access/cc-ua-seeing-page.blp:82
 msgid "Make scrollbars always visible"
 msgstr "Torna as barras de rolagem sempre visíveis"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:97
+#: panels/universal-access/cc-ua-seeing-page.blp:91
 msgid "Text Size"
 msgstr "Tamanho do texto"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:109
+#: panels/universal-access/cc-ua-seeing-page.blp:103
 #: panels/wwan/cc-wwan-device-page.c:191
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:125
+#: panels/universal-access/cc-ua-seeing-page.blp:119
 msgid "Use the slider to adjust the size of user interface text"
 msgstr ""
 "Use o controle deslizante para ajustar o tamanho do texto da interface de "
 "usuário"
 
 #. Translators: Single letter next to the text size slider
-#: panels/universal-access/cc-ua-seeing-page.blp:137
-#: panels/universal-access/cc-ua-seeing-page.blp:157
+#: panels/universal-access/cc-ua-seeing-page.blp:131
+#: panels/universal-access/cc-ua-seeing-page.blp:151
 msgid "A"
 msgstr "A"
 
-#: panels/universal-access/cc-ua-seeing-page.blp:168
+#: panels/universal-access/cc-ua-seeing-page.blp:162
 msgid "Sample text"
 msgstr "Texto de amostra"
 
 #. translators: the labels will read:
 #. * Cursor Size: Default
-#: panels/universal-access/cc-ua-seeing-page.c:215
+#: panels/universal-access/cc-ua-seeing-page.c:213
 msgctxt "cursor size"
 msgid "Default"
 msgstr "Padrão"
 
-#: panels/universal-access/cc-ua-seeing-page.c:218
+#: panels/universal-access/cc-ua-seeing-page.c:216
 msgctxt "cursor size"
 msgid "Medium"
 msgstr "Médio"
 
-#: panels/universal-access/cc-ua-seeing-page.c:221
+#: panels/universal-access/cc-ua-seeing-page.c:219
 msgctxt "cursor size"
 msgid "Large"
 msgstr "Grande"
 
-#: panels/universal-access/cc-ua-seeing-page.c:224
+#: panels/universal-access/cc-ua-seeing-page.c:222
 msgctxt "cursor size"
 msgid "Larger"
 msgstr "Maior"
 
-#: panels/universal-access/cc-ua-seeing-page.c:227
+#: panels/universal-access/cc-ua-seeing-page.c:225
 msgctxt "cursor size"
 msgid "Largest"
 msgstr "Gigante"
 
-#: panels/universal-access/cc-ua-seeing-page.c:231
+#: panels/universal-access/cc-ua-seeing-page.c:229
 #, c-format
 msgid "%d pixel"
 msgid_plural "%d pixels"
@@ -9522,15 +9523,15 @@ msgid "Screen time information will appear here after a period of usage"
 msgstr ""
 "As informações sobre o tempo de tela aparecerão aqui após um período de uso"
 
-#: panels/wellbeing/cc-screen-time-statistics-row.blp:164
+#: panels/wellbeing/cc-screen-time-statistics-row.blp:166
 msgid "Average Week"
 msgstr "Média semanal"
 
-#: panels/wellbeing/cc-screen-time-statistics-row.blp:208
+#: panels/wellbeing/cc-screen-time-statistics-row.blp:212
 msgid "Previous Week"
 msgstr "Semana anterior"
 
-#: panels/wellbeing/cc-screen-time-statistics-row.blp:218
+#: panels/wellbeing/cc-screen-time-statistics-row.blp:222
 msgid "Next Week"
 msgstr "Próxima semana"
 
@@ -10385,16 +10386,17 @@ msgstr "Configure telefonia e conexões de dados móveis"
 msgid "cellular;wwan;telephony;sim;mobile;"
 msgstr "célula;celular;wwan;telefonia;sim;mobile;móvel;"
 
-#: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:8
+#: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:9
 msgid "Utility to configure the GNOME desktop"
 msgstr "Utilitário para configurar o ambiente GNOME"
 
-#: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:10
+#: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:11
 msgid "Settings is the primary interface for configuring your system."
 msgstr "Configurações é a interface primária para configurar seu sistema."
 
 #. developer_name tag deprecated with Appstream 1.0
-#: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:39
+#: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:40
+#: shell/appdata/org.gnome.Settings.metainfo.xml.in.in:42
 msgid "The GNOME Project"
 msgstr "O Projeto GNOME"
 
@@ -10591,7 +10593,7 @@ msgstr "Cancela pesquisa"
 
 #. translators:
 #. * The number of sound outputs on a particular device
-#: subprojects/gvc/gvc-mixer-control.c:1917
+#: subprojects/gvc/gvc-mixer-control.c:1926
 #, c-format
 msgid "%u Output"
 msgid_plural "%u Outputs"
@@ -10600,14 +10602,14 @@ msgstr[1] "%u saídas"
 
 #. translators:
 #. * The number of sound inputs on a particular device
-#: subprojects/gvc/gvc-mixer-control.c:1927
+#: subprojects/gvc/gvc-mixer-control.c:1936
 #, c-format
 msgid "%u Input"
 msgid_plural "%u Inputs"
 msgstr[0] "%u entrada"
 msgstr[1] "%u entradas"
 
-#: subprojects/gvc/gvc-mixer-control.c:2910
+#: subprojects/gvc/gvc-mixer-control.c:2919
 msgid "System Sounds"
 msgstr "Sons do sistema"
 
