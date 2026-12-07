@@ -22,11 +22,13 @@ panels = [
   'system',
   'universal-access',
   'wellbeing',
-  'wwan',
 ]
 
 if host_is_linux
-  panels += ['network']
+  panels += [
+    'network',
+    'wwan',
+  ]
 endif
 
 if host_is_linux_not_s390
