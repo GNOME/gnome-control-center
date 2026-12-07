@@ -108,8 +108,8 @@ set_keyboard_layouts (char *layouts, char *variants, char *options)
     GSubprocess *proc;
     GError *error = NULL;
 
-    proc = g_subprocess_new (G_SUBPROCESS_FLAGS_NONE, &error, "setxkbmap", "-layout", layouts, "-variant", variants,
-                             "-option", options, "-model", "pc105", NULL);
+    proc = g_subprocess_new (G_SUBPROCESS_FLAGS_NONE, &error, "setxkbmap", "-rules", "evdev", "-layout", layouts,
+                             "-variant", variants, "-option", options, "-model", "pc105", NULL);
 
     if (!proc || !g_subprocess_wait_check (proc, NULL, &error)) {
         g_critical ("Failed to set layout: %s", error->message);
