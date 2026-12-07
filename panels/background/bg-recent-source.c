@@ -25,7 +25,8 @@
 #include "cc-background-item.h"
 
 #define ATTRIBUTES                                                                                                     \
-    G_FILE_ATTRIBUTE_STANDARD_NAME "," G_FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE "," G_FILE_ATTRIBUTE_TIME_MODIFIED
+    G_FILE_ATTRIBUTE_STANDARD_NAME "," G_FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE "," G_FILE_ATTRIBUTE_STANDARD_SIZE       \
+                                   "," G_FILE_ATTRIBUTE_TIME_MODIFIED
 
 struct _BgRecentSource {
     BgSource parent;
@@ -72,10 +73,13 @@ add_file_from_info (BgRecentSource *self, GFile *file, GFileInfo *info)
     content_type = g_file_info_get_content_type (info);
     mtime = g_file_info_get_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_MODIFIED);
 
-    if (!content_type || !g_content_type_is_a (content_type, "image/*"))
+    if (g_file_info_get_size (info) == 0 || !content_type || !g_content_type_is_a (content_type, "image/*"))
         return;
 
     uri = g_file_get_uri (file);
+    if (g_hash_table_contains (self->items, uri))
+        return;
+
     name = g_strdup_printf ("Recent background %d", g_hash_table_size (self->items) + 1);
     item = cc_background_item_new (uri);
     g_object_set (G_OBJECT (item), "shading", G_DESKTOP_BACKGROUND_SHADING_SOLID, "placement",
