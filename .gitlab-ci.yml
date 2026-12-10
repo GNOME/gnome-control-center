@@ -119,51 +119,10 @@ build.container.fedora@x86_64:
       dnf config-manager setopt fedora-cisco-openh264.enabled=0 && \
       dnf builddep -y gnome-control-center && \
       dnf builddep -y glib2 && \
-      dnf builddep -y gsettings-desktop-schemas && \
-      dnf builddep -y gtk4 && \
-      dnf builddep -y gnome-settings-daemon && \
-      dnf builddep -y libadwaita && \
-      dnf builddep -y gnome-online-accounts && \
       dnf builddep -y malcontent && \
       git clone --depth 1 https://gitlab.gnome.org/GNOME/glib.git && \
         cd glib && \
         meson setup $MESON_BUILD_DIR --prefix=/usr -Dintrospection=enabled -Dtests=false && \
-        meson compile -C $MESON_BUILD_DIR && \
-        meson install -C $MESON_BUILD_DIR && \
-        cd .. && \
-      git clone --depth 1 https://gitlab.gnome.org/GNOME/gsettings-desktop-schemas.git && \
-        cd gsettings-desktop-schemas && \
-        meson setup $MESON_BUILD_DIR --prefix=/usr && \
-        meson compile -C $MESON_BUILD_DIR && \
-        meson install -C $MESON_BUILD_DIR && \
-        cd .. && \
-      git clone --depth 1 https://gitlab.gnome.org/GNOME/gtk.git && \
-        cd gtk && \
-        meson setup $MESON_BUILD_DIR --prefix=/usr -Dintrospection=enabled && \
-        meson compile -C $MESON_BUILD_DIR && \
-        meson install -C $MESON_BUILD_DIR && \
-        cd .. && \
-      git clone --depth 1 https://gitlab.gnome.org/GNOME/gnome-settings-daemon.git && \
-        cd gnome-settings-daemon && \
-        meson setup $MESON_BUILD_DIR --prefix=/usr && \
-        meson compile -C $MESON_BUILD_DIR && \
-        meson install -C $MESON_BUILD_DIR && \
-        cd .. && \
-      git clone --depth 1 https://gitlab.gnome.org/GNOME/libadwaita.git && \
-        cd libadwaita && \
-        meson setup $MESON_BUILD_DIR --prefix=/usr -Dtests=false -Dexamples=false && \
-        meson compile -C $MESON_BUILD_DIR && \
-        meson install -C $MESON_BUILD_DIR && \
-        cd .. && \
-      git clone --depth 1 https://gitlab.gnome.org/GNOME/gnome-online-accounts.git && \
-        cd gnome-online-accounts && \
-        meson setup $MESON_BUILD_DIR --prefix=/usr -Dfedora=true  && \
-        meson compile -C $MESON_BUILD_DIR && \
-        meson install -C $MESON_BUILD_DIR && \
-        cd .. && \
-      git clone --depth 1 https://gitlab.gnome.org/GNOME/blueprint-compiler.git && \
-        cd blueprint-compiler && \
-        meson setup $MESON_BUILD_DIR --prefix=/usr && \
         meson compile -C $MESON_BUILD_DIR && \
         meson install -C $MESON_BUILD_DIR && \
         cd .. && \
