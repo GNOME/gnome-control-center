@@ -86,6 +86,20 @@ suspended_cb (pa_stream *stream, void *userdata)
 }
 
 static void
+deferred_close_cb (pa_stream *stream, void *userdata)
+{
+    pa_stream_state_t state = pa_stream_get_state (stream);
+
+    if (state == PA_STREAM_CREATING)
+        return;
+
+    pa_stream_set_state_callback (stream, NULL, NULL);
+    if (state == PA_STREAM_READY)
+        pa_stream_disconnect (stream);
+    pa_stream_unref (stream);
+}
+
+static void
 close_stream (pa_stream *stream)
 {
     if (stream == NULL)
@@ -95,7 +109,17 @@ close_stream (pa_stream *stream)
     pa_stream_set_read_callback (stream, NULL, NULL);
     pa_stream_set_suspended_callback (stream, NULL, NULL);
 
-    /* Disconnect from the stream */
+    /* pa_stream_disconnect() fails until the server has created the
+     * stream, which would leave it running there until we quit. This
+     * happens when the default device changes twice in quick
+     * succession, as during a Bluetooth profile switch. Disconnect it
+     * once it is ready instead. */
+    if (pa_stream_get_state (stream) == PA_STREAM_CREATING) {
+        pa_stream_set_state_callback (stream, deferred_close_cb, NULL);
+        pa_stream_ref (stream);
+        return;
+    }
+
     pa_stream_disconnect (stream);
 }
 
