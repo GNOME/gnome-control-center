@@ -59,6 +59,19 @@ cc_get_service_state (const char *service, GBusType bus_type)
     return CC_SERVICE_STATE_NOT_FOUND;
 }
 
+/* systemd allows a daemon-reload up to twice DefaultTimeoutStartSec, three
+ * minutes out of the box, since it re-runs the generators. That is far too
+ * long to wait on, and we have nothing useful to do with the result anyway:
+ * systemd logs its own failures. So fire and forget, and keep this the last
+ * thing we do, so nothing of ours races the reload. */
+static void
+reload_systemd (GDBusConnection *connection)
+{
+    g_dbus_connection_call (connection, "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
+                            "org.freedesktop.systemd1.Manager", "Reload", NULL, NULL,
+                            G_DBUS_CALL_FLAGS_NONE, -1, NULL, NULL, NULL);
+}
+
 gboolean
 cc_enable_service (const char *service, GBusType bus_type, GError **error)
 {
@@ -92,6 +105,8 @@ cc_enable_service (const char *service, GBusType bus_type, GError **error)
         g_prefix_error_literal (error, "Failed to start service: ");
         return FALSE;
     }
+
+    reload_systemd (connection);
 
     return TRUE;
 }
@@ -128,6 +143,8 @@ cc_disable_service (const char *service, GBusType bus_type, GError **error)
         g_prefix_error_literal (error, "Failed to disable service: ");
         return FALSE;
     }
+
+    reload_systemd (connection);
 
     return TRUE;
 }
