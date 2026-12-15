@@ -306,6 +306,20 @@ on_item_activated_cb (CcBackgroundChooser *self, GtkFlowBoxChild *child, GtkFlow
 }
 
 static void
+on_picture_added_cb (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+    g_autoptr(GError) error = NULL;
+
+    if (bg_recent_source_add_file_finish (BG_RECENT_SOURCE (source), result, &error))
+        return;
+
+    if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        return;
+
+    g_warning ("Failed to copy picture: %s", error->message);
+}
+
+static void
 file_dialog_open_cb (GObject *source_object, GAsyncResult *res, gpointer user_data)
 {
     CcBackgroundChooser *self = CC_BACKGROUND_CHOOSER (user_data);
@@ -324,7 +338,7 @@ file_dialog_open_cb (GObject *source_object, GAsyncResult *res, gpointer user_da
     for (i = 0; i < g_list_model_get_n_items (files); i++) {
         g_autoptr(GFile) file = g_list_model_get_item (files, i);
 
-        bg_recent_source_add_file (self->recent_source, file);
+        bg_recent_source_add_file_async (self->recent_source, file, self->cancellable, on_picture_added_cb, self);
     }
 }
 
@@ -374,7 +388,7 @@ on_dropped_file_info_cb (GObject *source, GAsyncResult *result, gpointer user_da
         return;
     }
 
-    bg_recent_source_add_file (self->recent_source, file);
+    bg_recent_source_add_file_async (self->recent_source, file, self->cancellable, on_picture_added_cb, self);
 }
 
 static void

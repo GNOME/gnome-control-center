@@ -271,20 +271,19 @@ load_backgrounds (BgRecentSource *self)
 static void
 on_file_copied_cb (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-    g_autoptr(BgRecentSource) self = BG_RECENT_SOURCE (user_data);
+    g_autoptr(GTask) task = user_data;
     g_autofree gchar *original_file = NULL;
     g_autoptr(GError) error = NULL;
 
-    g_file_copy_finish (G_FILE (source), result, &error);
-
-    if (error) {
-        if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-            g_critical ("Failed to copy file: %s", error->message);
+    if (!g_file_copy_finish (G_FILE (source), result, &error)) {
+        g_task_return_error (task, g_steal_pointer (&error));
         return;
     }
 
     original_file = g_file_get_path (G_FILE (source));
     g_debug ("Successfully copied wallpaper: %s", original_file);
+
+    g_task_return_boolean (task, TRUE);
 }
 
 static void
@@ -396,8 +395,10 @@ bg_recent_source_new (void)
 }
 
 void
-bg_recent_source_add_file (BgRecentSource *self, GFile *file)
+bg_recent_source_add_file_async (BgRecentSource *self, GFile *file, GCancellable *cancellable,
+                                 GAsyncReadyCallback callback, gpointer user_data)
 {
+    g_autoptr(GTask) task = NULL;
     g_autoptr(GDateTime) now = NULL;
     g_autofree gchar *destination_name = NULL;
     g_autofree gchar *formatted_now = NULL;
@@ -407,6 +408,7 @@ bg_recent_source_add_file (BgRecentSource *self, GFile *file)
 
     g_return_if_fail (BG_IS_RECENT_SOURCE (self));
     g_return_if_fail (G_IS_FILE (file));
+    g_return_if_fail (!cancellable || G_IS_CANCELLABLE (cancellable));
 
     uri = g_file_get_uri (file);
     g_debug ("Importing wallpaper %s", uri);
@@ -418,8 +420,21 @@ bg_recent_source_add_file (BgRecentSource *self, GFile *file)
     destination_name = g_strdup_printf ("%s-%s", formatted_now, basename);
     destination = g_file_get_child (self->backgrounds_folder, destination_name);
 
-    g_file_copy_async (file, destination, G_FILE_COPY_NONE, G_PRIORITY_DEFAULT, self->cancellable, NULL, NULL,
-                       on_file_copied_cb, g_object_ref (self));
+    task = g_task_new (self, cancellable, callback, user_data);
+    g_task_set_source_tag (task, bg_recent_source_add_file_async);
+
+    g_file_copy_async (file, destination, G_FILE_COPY_NONE, G_PRIORITY_DEFAULT, cancellable, NULL, NULL,
+                       on_file_copied_cb, g_steal_pointer (&task));
+}
+
+gboolean
+bg_recent_source_add_file_finish (BgRecentSource *self, GAsyncResult *result, GError **error)
+{
+    g_return_val_if_fail (BG_IS_RECENT_SOURCE (self), FALSE);
+    g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+    g_return_val_if_fail (g_task_get_source_tag (G_TASK (result)) == bg_recent_source_add_file_async, FALSE);
+
+    return g_task_propagate_boolean (G_TASK (result), error);
 }
 
 void
