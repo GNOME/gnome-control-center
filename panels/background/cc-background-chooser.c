@@ -306,6 +306,16 @@ on_item_activated_cb (CcBackgroundChooser *self, GtkFlowBoxChild *child, GtkFlow
 }
 
 static void
+show_error_toast (CcBackgroundChooser *self, const gchar *message)
+{
+    AdwToast *toast;
+
+    toast = adw_toast_new (message);
+    adw_toast_set_use_markup (toast, FALSE);
+    adw_toast_overlay_add_toast (self->toast_overlay, toast);
+}
+
+static void
 on_picture_added_cb (GObject *source, GAsyncResult *result, gpointer user_data)
 {
     g_autoptr(GError) error = NULL;
@@ -317,6 +327,7 @@ on_picture_added_cb (GObject *source, GAsyncResult *result, gpointer user_data)
         return;
 
     g_warning ("Failed to copy picture: %s", error->message);
+    show_error_toast (CC_BACKGROUND_CHOOSER (user_data), _("Could not add picture"));
 }
 
 static void
@@ -343,19 +354,6 @@ file_dialog_open_cb (GObject *source_object, GAsyncResult *res, gpointer user_da
 }
 
 static void
-show_drop_error (CcBackgroundChooser *self, const gchar *message)
-{
-    AdwToast *toast;
-
-    if (!self->toast_overlay)
-        return;
-
-    toast = adw_toast_new (message);
-    adw_toast_set_use_markup (toast, FALSE);
-    adw_toast_overlay_add_toast (self->toast_overlay, toast);
-}
-
-static void
 on_dropped_file_info_cb (GObject *source, GAsyncResult *result, gpointer user_data)
 {
     CcBackgroundChooser *self;
@@ -375,7 +373,7 @@ on_dropped_file_info_cb (GObject *source, GAsyncResult *result, gpointer user_da
 
     if (!info) {
         g_warning ("Failed to query dropped file: %s", error->message);
-        show_drop_error (self, _("Could not add picture"));
+        show_error_toast (self, _("Could not add picture"));
         return;
     }
 
@@ -384,7 +382,7 @@ on_dropped_file_info_cb (GObject *source, GAsyncResult *result, gpointer user_da
     if (g_file_info_get_size (info) == 0 || !content_type || !g_content_type_is_a (content_type, "image/*")) {
         /* Translators: %s is a file name */
         message = g_strdup_printf (_("“%s” is not a picture"), g_file_info_get_display_name (info));
-        show_drop_error (self, message);
+        show_error_toast (self, message);
         return;
     }
 
@@ -403,7 +401,7 @@ on_dropped_texture_saved_cb (GObject *source, GAsyncResult *result, gpointer use
         return;
 
     g_warning ("Failed to save dropped picture: %s", error->message);
-    show_drop_error (CC_BACKGROUND_CHOOSER (user_data), _("Could not add picture"));
+    show_error_toast (CC_BACKGROUND_CHOOSER (user_data), _("Could not add picture"));
 }
 
 static gboolean
@@ -444,7 +442,7 @@ on_drop_cb (GtkDropTarget *target, const GValue *value, double x, double y, gpoi
     g_slist_free (files);
 
     if (has_remote_files)
-        show_drop_error (self, _("Pictures from the web cannot be added"));
+        show_error_toast (self, _("Pictures from the web cannot be added"));
 
     return TRUE;
 }
