@@ -272,7 +272,7 @@ static void
 on_file_copied_cb (GObject *source, GAsyncResult *result, gpointer user_data)
 {
     g_autoptr(GTask) task = user_data;
-    g_autofree gchar *original_file = NULL;
+    g_autofree gchar *original_uri = NULL;
     g_autoptr(GError) error = NULL;
 
     if (!g_file_copy_finish (G_FILE (source), result, &error)) {
@@ -280,8 +280,8 @@ on_file_copied_cb (GObject *source, GAsyncResult *result, gpointer user_data)
         return;
     }
 
-    original_file = g_file_get_path (G_FILE (source));
-    g_debug ("Successfully copied wallpaper: %s", original_file);
+    original_uri = g_file_get_uri (G_FILE (source));
+    g_debug ("Successfully copied wallpaper: %s", original_uri);
 
     g_task_return_boolean (task, TRUE);
 }
