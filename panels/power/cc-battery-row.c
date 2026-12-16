@@ -219,16 +219,20 @@ cc_battery_row_new (UpDevice *device, gboolean primary)
     guint64 time_empty, time_full, time;
     gdouble energy_full, energy_rate;
     gboolean is_kind_battery;
+    gboolean charge_threshold_enabled;
     UpDeviceLevel battery_level;
 
     self = g_object_new (CC_TYPE_BATTERY_ROW, NULL);
 
     g_object_get (device, "kind", &kind, "state", &state, "model", &model, "percentage", &percentage, "icon-name",
                   &icon_name, "time-to-empty", &time_empty, "time-to-full", &time_full, "energy-full", &energy_full,
-                  "energy-rate", &energy_rate, "battery-level", &battery_level, NULL);
+                  "energy-rate", &energy_rate, "battery-level", &battery_level, "charge-threshold-enabled",
+                  &charge_threshold_enabled, NULL);
 
     if (state == UP_DEVICE_STATE_DISCHARGING)
         time = time_empty;
+    else if (state == UP_DEVICE_STATE_CHARGING && charge_threshold_enabled)
+        time = 0;
     else
         time = time_full;
 
