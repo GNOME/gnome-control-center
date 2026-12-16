@@ -237,7 +237,7 @@ gsettings_desktop_dep = dependency('gsettings-desktop-schemas', version: '>= 51.
 libxml_dep = dependency('libxml-2.0')
 pulse_dep = dependency('libpulse', version: pulse_req_version)
 pulse_mainloop_dep = dependency('libpulse-mainloop-glib', version: pulse_req_version)
-upower_glib_dep = dependency('upower-glib', version: '>= 1.90.6')
+upower_glib_dep = dependency('upower-glib', version: '>= 1.90.10')
 gudev_dep = dependency('gudev-1.0', version: '>= 232')
 epoxy_dep = dependency('epoxy')
 gcr_dep = dependency('gcr-4', version: '>= 4.1.0')
