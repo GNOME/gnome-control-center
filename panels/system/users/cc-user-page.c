@@ -60,8 +60,7 @@ struct _CcUserPage {
     CcListRow *account_type_row;
     GtkSwitch *account_type_switch;
     AdwAvatar *avatar;
-    CcAvatarChooser *avatar_chooser;
-    GtkMenuButton *avatar_edit_button;
+    GtkButton *avatar_edit_button;
     GtkButton *avatar_remove_button;
     AdwActionRow *auto_login_row;
     GtkSwitch *auto_login_switch;
@@ -307,6 +306,16 @@ show_language_chooser (CcUserPage *self)
     }
 
     adw_dialog_present (ADW_DIALOG (language_chooser), GTK_WIDGET (self));
+}
+
+static void
+show_avatar_chooser (CcUserPage *self)
+{
+    CcAvatarChooser *avatar_chooser = cc_avatar_chooser_new ();
+
+    cc_avatar_chooser_set_user (avatar_chooser, self->user);
+
+    adw_dialog_present (ADW_DIALOG (avatar_chooser), GTK_WIDGET (self));
 }
 
 static void
@@ -645,6 +654,7 @@ cc_user_page_class_init (CcUserPageClass *klass)
     gtk_widget_class_bind_template_callback (widget_class, account_type_changed);
     gtk_widget_class_bind_template_callback (widget_class, autologin_changed);
     gtk_widget_class_bind_template_callback (widget_class, change_fingerprint);
+    gtk_widget_class_bind_template_callback (widget_class, show_avatar_chooser);
     gtk_widget_class_bind_template_callback (widget_class, show_language_chooser);
     gtk_widget_class_bind_template_callback (widget_class, change_password);
     gtk_widget_class_bind_template_callback (widget_class, fullname_entry_apply_cb);
@@ -659,9 +669,6 @@ cc_user_page_init (CcUserPage *self)
     g_autofree gchar *malcontent_control_path = NULL;
 
     gtk_widget_init_template (GTK_WIDGET (self));
-
-    self->avatar_chooser = cc_avatar_chooser_new ();
-    gtk_menu_button_set_popover (self->avatar_edit_button, GTK_WIDGET (self->avatar_chooser));
 
 #ifdef HAVE_MALCONTENT
     /* Parental Controls: Unavailable if user is admin or if
@@ -702,7 +709,6 @@ cc_user_page_set_user (CcUserPage *self, ActUser *user, GPermission *permission)
         adw_navigation_page_set_title (ADW_NAVIGATION_PAGE (self), get_real_or_user_name (user));
     adw_navigation_page_set_tag (ADW_NAVIGATION_PAGE (self), act_user_get_user_name (user));
 
-    cc_avatar_chooser_set_user (self->avatar_chooser, self->user);
     setup_avatar_for_user (self->avatar, self->user);
     gtk_widget_set_visible (GTK_WIDGET (self->avatar_remove_button),
                             adw_avatar_get_custom_image (self->avatar) != NULL);
