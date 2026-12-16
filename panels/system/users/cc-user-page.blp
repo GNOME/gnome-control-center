@@ -34,9 +34,10 @@ template $CcUserPage: Adw.NavigationPage {
               halign: end;
               valign: end;
 
-              MenuButton avatar_edit_button {
+              Button avatar_edit_button {
                 tooltip-text: _("Change Avatar");
                 icon-name: "document-edit-symbolic";
+                clicked => $show_avatar_chooser(template);
 
                 styles [
                   "circular",

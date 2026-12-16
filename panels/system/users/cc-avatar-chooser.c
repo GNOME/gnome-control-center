@@ -38,7 +38,7 @@
 #define AVATAR_CHOOSER_PIXEL_SIZE 80
 
 struct _CcAvatarChooser {
-    GtkPopover parent;
+    AdwDialog parent;
 
     GtkWidget *crop_area;
     GtkWidget *flowbox;
@@ -48,7 +48,7 @@ struct _CcAvatarChooser {
     ActUser *user;
 };
 
-G_DEFINE_FINAL_TYPE (CcAvatarChooser, cc_avatar_chooser, GTK_TYPE_POPOVER)
+G_DEFINE_FINAL_TYPE (CcAvatarChooser, cc_avatar_chooser, ADW_TYPE_DIALOG)
 
 static void
 crop_dialog_response (CcAvatarChooser *self, gint response_id, GtkWidget *dialog)
@@ -96,7 +96,10 @@ cc_avatar_chooser_crop (CcAvatarChooser *self, GdkPixbuf *pixbuf)
 
     gtk_window_set_icon_name (GTK_WINDOW (dialog), "system-users");
 
-    g_signal_connect_object (G_OBJECT (dialog), "response", G_CALLBACK (crop_dialog_response), self, G_CONNECT_SWAPPED);
+    /* The chooser dialog is closed as soon as the crop dialog is up, so hold a
+     * reference to it until the crop dialog is gone */
+    g_signal_connect_data (G_OBJECT (dialog), "response", G_CALLBACK (crop_dialog_response), g_object_ref (self),
+                           (GClosureNotify) g_object_unref, G_CONNECT_SWAPPED);
 
     /* Content */
     self->crop_area = cc_crop_area_new ();
@@ -114,7 +117,7 @@ cc_avatar_chooser_crop (CcAvatarChooser *self, GdkPixbuf *pixbuf)
 static void
 file_dialog_open_cb (GObject *source_object, GAsyncResult *res, gpointer user_data)
 {
-    CcAvatarChooser *self = CC_AVATAR_CHOOSER (user_data);
+    g_autoptr(CcAvatarChooser) self = CC_AVATAR_CHOOSER (user_data);
     GtkFileDialog *file_dialog = GTK_FILE_DIALOG (source_object);
     g_autoptr(GError) error = NULL;
     g_autoptr(GdkPixbuf) pixbuf = NULL;
@@ -130,14 +133,18 @@ file_dialog_open_cb (GObject *source_object, GAsyncResult *res, gpointer user_da
     }
 
     stream = g_file_read (file, NULL, &error);
-    pixbuf = gdk_pixbuf_new_from_stream (G_INPUT_STREAM (stream), NULL, &error);
+    pixbuf = stream ? gdk_pixbuf_new_from_stream (G_INPUT_STREAM (stream), NULL, &error) : NULL;
     if (pixbuf == NULL) {
-        g_warning ("Failed to load %s: %s", g_file_get_uri (file), error->message);
+        g_autofree gchar *uri = g_file_get_uri (file);
+        g_warning ("Failed to load %s: %s", uri, error->message);
+        return;
     }
 
     pixbuf2 = gdk_pixbuf_apply_embedded_orientation (pixbuf);
 
     cc_avatar_chooser_crop (self, pixbuf2);
+
+    adw_dialog_close (ADW_DIALOG (self));
 }
 
 static void
@@ -164,9 +171,8 @@ cc_avatar_chooser_select_file (CcAvatarChooser *self)
     pictures_folder = g_file_new_for_path (g_get_user_special_dir (G_USER_DIRECTORY_PICTURES));
     gtk_file_dialog_set_initial_folder (file_dialog, pictures_folder);
 
-    gtk_popover_popdown (GTK_POPOVER (self));
     gtk_file_dialog_open (file_dialog, GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (self))), NULL, file_dialog_open_cb,
-                          self);
+                          g_object_ref (self));
 }
 
 static void
@@ -190,7 +196,7 @@ face_widget_activated (CcAvatarChooser *self, GtkFlowBoxChild *child)
         set_user_icon_data (self->user, texture, IMAGE_SOURCE_VALUE_FACE);
     }
 
-    gtk_popover_popdown (GTK_POPOVER (self));
+    adw_dialog_close (ADW_DIALOG (self));
 }
 
 static GtkWidget *

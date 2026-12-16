@@ -1,32 +1,48 @@
 using Gtk 4.0;
+using Adw 1;
 
-template $CcAvatarChooser: Popover {
-  visible: false;
-  width-request: 320;
+template $CcAvatarChooser: Adw.Dialog {
+  content-width: 500;
 
-  Box {
-    orientation: vertical;
-    spacing: 10;
-
-    FlowBox flowbox {
-      selection-mode: none;
-      homogeneous: true;
-      max-children-per-line: 3;
-      column-spacing: 10;
-      accessible-role: group;
-      accessibility {
-        label: _("Stock avatars");
-      }
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-title: false;
     }
 
-    Box {
-      halign: center;
-      spacing: 20;
+    content: Box {
+      orientation: vertical;
+      spacing: 18;
+
+      ScrolledWindow {
+        margin-top: 6;
+        margin-start: 12;
+        margin-end: 12;
+        hscrollbar-policy: never;
+        propagate-natural-height: true;
+        vexpand: true;
+
+        child: FlowBox flowbox {
+          hexpand: true;
+          selection-mode: none;
+          homogeneous: true;
+          max-children-per-line: 5;
+          column-spacing: 6;
+          row-spacing: 6;
+          accessible-role: group;
+          accessibility {
+            label: _("Stock avatars");
+          }
+        };
+      }
 
       Button {
         label: _("Select a File…");
+        halign: center;
+        margin-bottom: 18;
+
         clicked => $cc_avatar_chooser_select_file(template);
       }
-    }
-  }
+    };
+  };
 }
