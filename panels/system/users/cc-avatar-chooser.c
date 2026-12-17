@@ -391,6 +391,5 @@ cc_avatar_chooser_set_user (CcAvatarChooser *self, ActUser *user)
 {
     g_return_if_fail (self != NULL);
 
-    g_clear_object (&self->user);
-    self->user = g_object_ref (user);
+    g_set_object (&self->user, user);
 }
