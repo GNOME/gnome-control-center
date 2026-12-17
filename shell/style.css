@@ -694,6 +694,11 @@ formatpreview row .header .title {
   padding: 2px;
 }
 
+/* The children are round avatars, so the hover highlight has to be round too */
+.avatar-flowbox > flowboxchild {
+  border-radius: 9999px;
+}
+
 /* "Add User" and "Add Enterprise Login" dialogs */
 image.check-outlined-symbolic {
   color: var(--success-color);
