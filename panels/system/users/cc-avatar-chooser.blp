@@ -20,7 +20,8 @@ template $CcAvatarChooser: Adw.Dialog {
       vexpand: true;
 
       child: FlowBox flowbox {
-        hexpand: true;
+        halign: center;
+        valign: start;
         selection-mode: none;
         homogeneous: true;
         max-children-per-line: 5;
@@ -33,6 +34,10 @@ template $CcAvatarChooser: Adw.Dialog {
         accessibility {
           label: _("Stock avatars");
         }
+
+        styles [
+          "avatar-flowbox",
+        ]
 
         FlowBoxChild {
           focusable: false;
