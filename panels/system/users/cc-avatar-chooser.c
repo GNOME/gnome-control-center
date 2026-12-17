@@ -43,8 +43,6 @@ struct _CcAvatarChooser {
     GtkWidget *crop_area;
     GtkWidget *flowbox;
 
-    GListStore *faces;
-
     ActUser *user;
 };
 
@@ -186,9 +184,11 @@ face_widget_activated (CcAvatarChooser *self, GtkFlowBoxChild *child)
     image = gtk_flow_box_child_get_child (child);
     filename = g_object_get_data (G_OBJECT (image), "filename");
 
-    if (filename != NULL) {
-        texture = gdk_texture_new_from_filename (filename, &error);
-    }
+    /* The first child is the "Select a File…" button. */
+    if (filename == NULL)
+        return;
+
+    texture = gdk_texture_new_from_filename (filename, &error);
 
     if (error != NULL) {
         g_warning ("Failed to load selected avatar image: %s", error->message);
@@ -200,14 +200,14 @@ face_widget_activated (CcAvatarChooser *self, GtkFlowBoxChild *child)
 }
 
 static GtkWidget *
-create_face_widget (gpointer item, gpointer user_data)
+create_face_widget (GFile *file, const gchar *a11y_label)
 {
     g_autofree gchar *image_path = NULL;
     g_autoptr(GdkTexture) source_image = NULL;
     GtkWidget *child = NULL;
     GtkWidget *avatar = NULL;
 
-    image_path = g_file_get_path (G_FILE (item));
+    image_path = g_file_get_path (file);
 
     avatar = adw_avatar_new (AVATAR_CHOOSER_PIXEL_SIZE, NULL, false);
     child = gtk_flow_box_child_new ();
@@ -224,8 +224,7 @@ create_face_widget (gpointer item, gpointer user_data)
     }
 
     g_object_set (child, "accessible-role", GTK_ACCESSIBLE_ROLE_BUTTON, NULL);
-    gtk_accessible_update_property (GTK_ACCESSIBLE (child), GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                    g_object_get_data (item, "a11y_label"), -1);
+    gtk_accessible_update_property (GTK_ACCESSIBLE (child), GTK_ACCESSIBLE_PROPERTY_LABEL, a11y_label, -1);
 
     return child;
 }
@@ -269,7 +268,7 @@ get_system_facesdirs (void)
 }
 
 static gboolean
-add_faces_from_dirs (GListStore *faces, GStrv facesdirs, gboolean add_all)
+add_faces_from_dirs (CcAvatarChooser *self, GStrv facesdirs, gboolean add_all)
 {
     gboolean added_faces = FALSE;
 
@@ -290,7 +289,8 @@ add_faces_from_dirs (GListStore *faces, GStrv facesdirs, gboolean add_all)
         }
 
         while (TRUE) {
-            GFile *file;
+            g_autoptr(GFile) file = NULL;
+            g_autofree gchar *a11y_label = NULL;
             GFileType type;
             const gchar *target;
             const gchar *display_name;
@@ -314,14 +314,9 @@ add_faces_from_dirs (GListStore *faces, GStrv facesdirs, gboolean add_all)
 
             display_name = g_file_info_get_display_name (info);
             last_dot = g_strrstr (display_name, ".");
-            if (last_dot) {
-                g_object_set_data_full (G_OBJECT (file), "a11y_label",
-                                        g_strndup (display_name, last_dot - display_name), g_free);
-            } else {
-                g_object_set_data_full (G_OBJECT (file), "a11y_label", g_strdup (display_name), g_free);
-            }
+            a11y_label = last_dot ? g_strndup (display_name, last_dot - display_name) : g_strdup (display_name);
 
-            g_list_store_append (faces, file);
+            gtk_flow_box_append (GTK_FLOW_BOX (self->flowbox), create_face_widget (file, a11y_label));
 
             added_faces = TRUE;
         }
@@ -335,21 +330,15 @@ add_faces_from_dirs (GListStore *faces, GStrv facesdirs, gboolean add_all)
 }
 
 static void
-setup_photo_popup (CcAvatarChooser *self)
+populate_faces_grid (CcAvatarChooser *self)
 {
     g_auto(GStrv) settings_facesdirs = NULL;
 
-    self->faces = g_list_store_new (G_TYPE_FILE);
-    gtk_flow_box_bind_model (GTK_FLOW_BOX (self->flowbox), G_LIST_MODEL (self->faces), create_face_widget, self, NULL);
-
-    g_signal_connect_object (self->flowbox, "child-activated", G_CALLBACK (face_widget_activated), self,
-                             G_CONNECT_SWAPPED);
-
     settings_facesdirs = get_settings_facesdirs ();
 
-    if (!add_faces_from_dirs (self->faces, settings_facesdirs, TRUE)) {
+    if (!add_faces_from_dirs (self, settings_facesdirs, TRUE)) {
         g_auto(GStrv) system_facesdirs = get_system_facesdirs ();
-        add_faces_from_dirs (self->faces, system_facesdirs, FALSE);
+        add_faces_from_dirs (self, system_facesdirs, FALSE);
     }
 }
 
@@ -374,7 +363,7 @@ cc_avatar_chooser_init (CcAvatarChooser *self)
 {
     gtk_widget_init_template (GTK_WIDGET (self));
 
-    setup_photo_popup (self);
+    populate_faces_grid (self);
 }
 
 static void
@@ -388,6 +377,7 @@ cc_avatar_chooser_class_init (CcAvatarChooserClass *klass)
     gtk_widget_class_bind_template_child (wclass, CcAvatarChooser, flowbox);
 
     gtk_widget_class_bind_template_callback (wclass, cc_avatar_chooser_select_file);
+    gtk_widget_class_bind_template_callback (wclass, face_widget_activated);
 
     oclass->dispose = cc_avatar_chooser_dispose;
 }

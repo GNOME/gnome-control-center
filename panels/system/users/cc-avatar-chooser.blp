@@ -10,39 +10,55 @@ template $CcAvatarChooser: Adw.Dialog {
       show-title: false;
     }
 
-    content: Box {
-      orientation: vertical;
-      spacing: 18;
+    content: ScrolledWindow {
+      margin-top: 6;
+      margin-bottom: 18;
+      margin-start: 12;
+      margin-end: 12;
+      hscrollbar-policy: never;
+      propagate-natural-height: true;
+      vexpand: true;
 
-      ScrolledWindow {
-        margin-top: 6;
-        margin-start: 12;
-        margin-end: 12;
-        hscrollbar-policy: never;
-        propagate-natural-height: true;
-        vexpand: true;
+      child: FlowBox flowbox {
+        hexpand: true;
+        selection-mode: none;
+        homogeneous: true;
+        max-children-per-line: 5;
+        column-spacing: 6;
+        row-spacing: 6;
+        accessible-role: group;
 
-        child: FlowBox flowbox {
-          hexpand: true;
-          selection-mode: none;
-          homogeneous: true;
-          max-children-per-line: 5;
-          column-spacing: 6;
-          row-spacing: 6;
-          accessible-role: group;
-          accessibility {
-            label: _("Stock avatars");
-          }
-        };
-      }
+        child-activated => $face_widget_activated(template);
 
-      Button {
-        label: _("Select a File…");
-        halign: center;
-        margin-bottom: 18;
+        accessibility {
+          label: _("Stock avatars");
+        }
 
-        clicked => $cc_avatar_chooser_select_file(template);
-      }
+        FlowBoxChild {
+          focusable: false;
+
+          child: Button {
+            tooltip-text: _("Select a File…");
+            icon-name: "list-add-symbolic";
+            halign: center;
+            valign: center;
+
+            // Matches AVATAR_CHOOSER_PIXEL_SIZE
+            width-request: 80;
+            height-request: 80;
+
+            clicked => $cc_avatar_chooser_select_file(template);
+
+            accessibility {
+              label: _("Select a File…");
+            }
+
+            styles [
+              "circular",
+            ]
+          };
+        }
+      };
     };
   };
 }
