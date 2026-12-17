@@ -259,17 +259,18 @@ is_valid_username_finish (GAsyncResult *result, gchar **tip, gchar **username, G
 GdkTexture *
 draw_avatar_to_texture (AdwAvatar *avatar, int size)
 {
+    g_autoptr(GskRenderNode) node = NULL;
+    g_autoptr(GskRenderer) renderer = NULL;
+    g_autoptr(GError) error = NULL;
     GdkTexture *result;
-    GskRenderNode *node;
     GtkSnapshot *snapshot;
-    GdkPaintable *paintable;
-    GtkNative *native;
-    GskRenderer *renderer;
+    GtkWidget *gizmo;
     int real_size;
-    graphene_matrix_t transform;
-    gboolean transform_ok;
+    float scale_factor;
+    graphene_rect_t bounds;
 
     real_size = adw_avatar_get_size (avatar);
+    scale_factor = (float) size / real_size;
 
     /* This works around the issue that when the custom-image or text of the AdwAvatar changes the
      * allocation gets invalidated and therefore we can't snapshot the widget till the allocation
@@ -277,30 +278,27 @@ draw_avatar_to_texture (AdwAvatar *avatar, int size)
     gtk_widget_measure (GTK_WIDGET (avatar), GTK_ORIENTATION_HORIZONTAL, real_size, NULL, NULL, NULL, NULL);
     gtk_widget_allocate (GTK_WIDGET (avatar), real_size, real_size, -1, NULL);
 
-    transform_ok = gtk_widget_compute_transform (GTK_WIDGET (avatar), gtk_widget_get_first_child (GTK_WIDGET (avatar)),
-                                                 &transform);
-
-    g_assert (transform_ok);
+    gizmo = gtk_widget_get_first_child (GTK_WIDGET (avatar));
 
     snapshot = gtk_snapshot_new ();
-    gtk_snapshot_transform_matrix (snapshot, &transform);
-    GTK_WIDGET_GET_CLASS (avatar)->snapshot (GTK_WIDGET (avatar), snapshot);
-
-    /* Create first a GdkPaintable at the size the avatar was drawn
-     * then create a GdkSnapshot of it at the size requested */
-    paintable = gtk_snapshot_free_to_paintable (snapshot, &GRAPHENE_SIZE_INIT (real_size, real_size));
-    snapshot = gtk_snapshot_new ();
-    gdk_paintable_snapshot (paintable, snapshot, size, size);
-    g_object_unref (paintable);
+    gtk_snapshot_scale (snapshot, scale_factor, scale_factor);
+    gtk_widget_snapshot_child (GTK_WIDGET (avatar), gizmo, snapshot);
 
     node = gtk_snapshot_free_to_node (snapshot);
+    if (node == NULL) {
+        g_warning ("Avatar snapshot is empty");
+        return NULL;
+    }
 
-    native = gtk_widget_get_native (GTK_WIDGET (avatar));
-    renderer = gtk_native_get_renderer (native);
+    renderer = gsk_cairo_renderer_new ();
+    if (!gsk_renderer_realize (renderer, NULL, &error)) {
+        g_warning ("Couldn't realize cairo renderer: %s", error->message);
+        return NULL;
+    }
 
-    result = gsk_renderer_render_texture (renderer, node, &GRAPHENE_RECT_INIT (-1, 0, size, size));
-
-    gsk_render_node_unref (node);
+    gsk_render_node_get_bounds (node, &bounds);
+    result = gsk_renderer_render_texture (renderer, node, &bounds);
+    gsk_renderer_unrealize (renderer);
 
     return result;
 }

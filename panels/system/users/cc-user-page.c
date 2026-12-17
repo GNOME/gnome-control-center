@@ -248,7 +248,8 @@ update_generated_avatar (CcUserPage *self)
     adw_avatar_set_custom_image (self->avatar, NULL);
 
     texture = draw_avatar_to_texture (self->avatar, AVATAR_PIXEL_SIZE);
-    set_user_icon_data (self->user, texture, IMAGE_SOURCE_VALUE_GENERATED);
+    if (texture != NULL)
+        set_user_icon_data (self->user, texture, IMAGE_SOURCE_VALUE_GENERATED);
 }
 
 static void
@@ -783,7 +784,8 @@ cc_user_page_util_ensure_avatar (CcUserPage *self, ActUser *user)
     setup_avatar_for_user (self->avatar, user);
 
     texture = draw_avatar_to_texture (self->avatar, AVATAR_PIXEL_SIZE);
-    set_user_icon_data (user, texture, IMAGE_SOURCE_VALUE_GENERATED);
+    if (texture != NULL)
+        set_user_icon_data (user, texture, IMAGE_SOURCE_VALUE_GENERATED);
 
     setup_avatar_for_user (self->avatar, self->user);
     if (custom_image != NULL)
