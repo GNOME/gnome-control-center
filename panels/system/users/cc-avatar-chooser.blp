@@ -4,66 +4,104 @@ using Adw 1;
 template $CcAvatarChooser: Adw.Dialog {
   content-width: 500;
 
-  child: Adw.ToolbarView {
-    [top]
-    Adw.HeaderBar {
-      show-title: false;
-    }
+  child: Adw.NavigationView navigation_view {
+    Adw.NavigationPage {
+      title: _("Change Avatar");
+      tag: "faces";
 
-    content: ScrolledWindow {
-      margin-top: 6;
-      margin-bottom: 18;
-      margin-start: 12;
-      margin-end: 12;
-      hscrollbar-policy: never;
-      propagate-natural-height: true;
-      vexpand: true;
-
-      child: FlowBox flowbox {
-        halign: center;
-        valign: start;
-        selection-mode: none;
-        homogeneous: true;
-        max-children-per-line: 5;
-        column-spacing: 6;
-        row-spacing: 6;
-        accessible-role: group;
-
-        child-activated => $face_widget_activated(template);
-
-        accessibility {
-          label: _("Stock avatars");
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+          show-title: false;
         }
 
-        styles [
-          "avatar-flowbox",
-        ]
+        content: ScrolledWindow {
+          margin-top: 6;
+          margin-bottom: 18;
+          margin-start: 12;
+          margin-end: 12;
+          hscrollbar-policy: never;
+          propagate-natural-height: true;
+          vexpand: true;
 
-        FlowBoxChild {
-          focusable: false;
-
-          child: Button {
-            tooltip-text: _("Select a File…");
-            icon-name: "list-add-symbolic";
+          child: FlowBox flowbox {
             halign: center;
-            valign: center;
+            valign: start;
+            selection-mode: none;
+            homogeneous: true;
+            max-children-per-line: 5;
+            column-spacing: 6;
+            row-spacing: 6;
+            accessible-role: group;
 
-            // Matches AVATAR_CHOOSER_PIXEL_SIZE
-            width-request: 80;
-            height-request: 80;
-
-            clicked => $cc_avatar_chooser_select_file(template);
+            child-activated => $face_widget_activated(template);
 
             accessibility {
-              label: _("Select a File…");
+              label: _("Stock avatars");
             }
 
             styles [
-              "circular",
+              "avatar-flowbox",
             ]
+
+            FlowBoxChild {
+              focusable: false;
+
+              child: Button {
+                tooltip-text: _("Select a File…");
+                icon-name: "list-add-symbolic";
+                halign: center;
+                valign: center;
+
+                // Matches AVATAR_CHOOSER_PIXEL_SIZE
+                width-request: 80;
+                height-request: 80;
+
+                clicked => $cc_avatar_chooser_select_file(template);
+
+                accessibility {
+                  label: _("Select a File…");
+                }
+
+                styles [
+                  "circular",
+                ]
+              };
+            }
           };
-        }
+        };
       };
-    };
+    }
+
+    Adw.NavigationPage {
+      title: _("Crop Image");
+      tag: "crop";
+
+      child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+          show-end-title-buttons: false;
+          show-start-title-buttons: false;
+
+          [end]
+          Button {
+            label: _("_Select");
+            use-underline: true;
+
+            clicked => $crop_image_selected(template);
+
+            styles [
+              "suggested-action",
+            ]
+          }
+        }
+
+        content: $CcCropArea crop_area {
+          hexpand: true;
+          vexpand: true;
+          height-request: 300;
+        };
+      };
+    }
   };
 }
