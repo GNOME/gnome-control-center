@@ -40,7 +40,8 @@
 struct _CcAvatarChooser {
     AdwDialog parent;
 
-    GtkWidget *crop_area;
+    AdwNavigationView *navigation_view;
+    CcCropArea *crop_area;
     GtkWidget *flowbox;
 
     ActUser *user;
@@ -49,67 +50,35 @@ struct _CcAvatarChooser {
 G_DEFINE_FINAL_TYPE (CcAvatarChooser, cc_avatar_chooser, ADW_TYPE_DIALOG)
 
 static void
-crop_dialog_response (CcAvatarChooser *self, gint response_id, GtkWidget *dialog)
+crop_image_selected (CcAvatarChooser *self)
 {
     g_autoptr(GdkPixbuf) pb = NULL;
     g_autoptr(GdkPixbuf) pb2 = NULL;
     g_autoptr(GdkTexture) texture = NULL;
 
-    if (response_id != GTK_RESPONSE_ACCEPT) {
-        self->crop_area = NULL;
-        gtk_window_destroy (GTK_WINDOW (dialog));
+    pb = cc_crop_area_create_pixbuf (self->crop_area);
+    if (pb == NULL) {
+        g_warning ("Crop operation failed");
+        adw_dialog_close (ADW_DIALOG (self));
         return;
     }
 
-    pb = cc_crop_area_create_pixbuf (CC_CROP_AREA (self->crop_area));
-    if (!pb) {
-        g_warning ("Crop operation failed");
-        self->crop_area = NULL;
-        gtk_window_destroy (GTK_WINDOW (dialog));
-        return;
-    }
     pb2 = gdk_pixbuf_scale_simple (pb, AVATAR_PIXEL_SIZE, AVATAR_PIXEL_SIZE, GDK_INTERP_BILINEAR);
     texture = gdk_texture_new_for_pixbuf (pb2);
 
     set_user_icon_data (self->user, texture, IMAGE_SOURCE_VALUE_CUSTOM);
 
-    self->crop_area = NULL;
-    gtk_window_destroy (GTK_WINDOW (dialog));
+    adw_dialog_close (ADW_DIALOG (self));
 }
 
 static void
 cc_avatar_chooser_crop (CcAvatarChooser *self, GdkPixbuf *pixbuf)
 {
-    GtkWidget *dialog;
-    GtkWidget *select_button;
+    g_autoptr(GdkTexture) texture = gdk_texture_new_for_pixbuf (pixbuf);
 
-    dialog = gtk_dialog_new_with_buttons ("", GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (self))),
-                                          GTK_DIALOG_USE_HEADER_BAR,
-                                          _("_Cancel"), GTK_RESPONSE_CANCEL, _("Select"), GTK_RESPONSE_ACCEPT, NULL);
-    gtk_window_set_modal (GTK_WINDOW (dialog), TRUE);
+    cc_crop_area_set_paintable (self->crop_area, GDK_PAINTABLE (texture));
 
-    select_button = gtk_dialog_get_widget_for_response (GTK_DIALOG (dialog), GTK_RESPONSE_ACCEPT);
-
-    gtk_widget_add_css_class (select_button, "suggested-action");
-
-    gtk_window_set_icon_name (GTK_WINDOW (dialog), "system-users");
-
-    /* The chooser dialog is closed as soon as the crop dialog is up, so hold a
-     * reference to it until the crop dialog is gone */
-    g_signal_connect_data (G_OBJECT (dialog), "response", G_CALLBACK (crop_dialog_response), g_object_ref (self),
-                           (GClosureNotify) g_object_unref, G_CONNECT_SWAPPED);
-
-    /* Content */
-    self->crop_area = cc_crop_area_new ();
-    cc_crop_area_set_min_size (CC_CROP_AREA (self->crop_area), 48, 48);
-    cc_crop_area_set_paintable (CC_CROP_AREA (self->crop_area), GDK_PAINTABLE (gdk_texture_new_for_pixbuf (pixbuf)));
-    gtk_box_prepend (GTK_BOX (gtk_dialog_get_content_area (GTK_DIALOG (dialog))), self->crop_area);
-    gtk_widget_set_hexpand (self->crop_area, TRUE);
-    gtk_widget_set_vexpand (self->crop_area, TRUE);
-
-    gtk_window_set_default_size (GTK_WINDOW (dialog), 400, 300);
-
-    gtk_window_present (GTK_WINDOW (dialog));
+    adw_navigation_view_push_by_tag (self->navigation_view, "crop");
 }
 
 static void
@@ -141,8 +110,6 @@ file_dialog_open_cb (GObject *source_object, GAsyncResult *res, gpointer user_da
     pixbuf2 = gdk_pixbuf_apply_embedded_orientation (pixbuf);
 
     cc_avatar_chooser_crop (self, pixbuf2);
-
-    adw_dialog_close (ADW_DIALOG (self));
 }
 
 static void
@@ -363,6 +330,8 @@ cc_avatar_chooser_init (CcAvatarChooser *self)
 {
     gtk_widget_init_template (GTK_WIDGET (self));
 
+    cc_crop_area_set_min_size (self->crop_area, 48, 48);
+
     populate_faces_grid (self);
 }
 
@@ -372,11 +341,16 @@ cc_avatar_chooser_class_init (CcAvatarChooserClass *klass)
     GtkWidgetClass *wclass = GTK_WIDGET_CLASS (klass);
     GObjectClass *oclass = G_OBJECT_CLASS (klass);
 
+    g_type_ensure (CC_TYPE_CROP_AREA);
+
     gtk_widget_class_set_template_from_resource (wclass, "/org/gnome/control-center/system/users/cc-avatar-chooser.ui");
 
+    gtk_widget_class_bind_template_child (wclass, CcAvatarChooser, crop_area);
     gtk_widget_class_bind_template_child (wclass, CcAvatarChooser, flowbox);
+    gtk_widget_class_bind_template_child (wclass, CcAvatarChooser, navigation_view);
 
     gtk_widget_class_bind_template_callback (wclass, cc_avatar_chooser_select_file);
+    gtk_widget_class_bind_template_callback (wclass, crop_image_selected);
     gtk_widget_class_bind_template_callback (wclass, face_widget_activated);
 
     oclass->dispose = cc_avatar_chooser_dispose;
