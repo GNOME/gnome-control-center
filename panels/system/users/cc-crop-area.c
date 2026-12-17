@@ -591,9 +591,9 @@ cc_crop_area_create_pixbuf (CcCropArea *area)
                             gdk_paintable_get_intrinsic_height (area->paintable));
     node = gtk_snapshot_free_to_node (g_steal_pointer (&snapshot));
 
-    renderer = gsk_gl_renderer_new ();
+    renderer = gsk_cairo_renderer_new ();
     if (!gsk_renderer_realize (renderer, NULL, &error)) {
-        g_warning ("Couldn't realize GL renderer: %s", error->message);
+        g_warning ("Couldn't realize cairo renderer: %s", error->message);
         return NULL;
     }
     viewport = GRAPHENE_RECT_INIT (area->crop.x, area->crop.y, area->crop.width, area->crop.height);
