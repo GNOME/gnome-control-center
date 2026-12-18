@@ -52,6 +52,7 @@
 
 #define GDM_LOGIN_SCREEN_SETTINGS_DBUS_NAME "org.gnome.DisplayManager.LoginScreenSettings"
 #define GDM_LOGIN_SCREEN_SETTINGS_DBUS_PATH "/org/gnome/DisplayManager/LoginScreenSettings"
+#define GDM_LOGIN_SCREEN_SETTINGS_UID_NONE 65534
 
 struct _CcUsersPage {
     CcPanel parent_instance;
@@ -66,9 +67,13 @@ struct _CcUsersPage {
     AdwComboRow *login_screen_settings_user_row;
 
     GListStore *model;
+    GListStore *login_screen_settings_users;
     GPermission *permission;
     ActUserManager *user_manager;
     GdmLoginScreenSettings *gdm_login_screen_settings;
+    guint login_screen_settings_uid;
+    gboolean login_screen_settings_available;
+    gboolean setting_login_screen_settings_user;
     gboolean inhibit_set_login_screen_settings_user;
 };
 
@@ -89,13 +94,6 @@ cc_users_page_map (GtkWidget *widget)
     if (nav != NULL)
         self->navigation = ADW_NAVIGATION_VIEW (nav);
 }
-
-typedef void (*LoginScreenSettingsCallback) (CcUsersPage *self);
-
-typedef struct {
-    CcUsersPage *users_page;
-    LoginScreenSettingsCallback callback;
-} EnsureLoginScreenSettingsData;
 
 static void
 add_enterprise_user (CcUsersPage *self)
@@ -152,106 +150,135 @@ on_user_row_activated (CcUsersPage *self, AdwActionRow *row)
 }
 
 static gchar *
-get_real_or_user_name_dup (ActUser *user)
+get_login_screen_settings_user_name (GObject *item)
 {
-    return g_strdup (get_real_or_user_name (user));
+    if (ACT_IS_USER (item))
+        return g_strdup (get_real_or_user_name (ACT_USER (item)));
+
+    return g_strdup (gtk_string_object_get_string (GTK_STRING_OBJECT (item)));
+}
+
+static void
+update_login_screen_settings_sensitive (CcUsersPage *self)
+{
+    gtk_widget_set_sensitive (GTK_WIDGET (self->login_screen_settings_user_row),
+                              self->login_screen_settings_available && !self->setting_login_screen_settings_user
+                                  && self->permission != NULL && g_permission_get_allowed (self->permission));
 }
 
 static void
 update_login_screen_settings_user (CcUsersPage *self)
 {
-    guint uid = gdm_login_screen_settings_get_user (self->gdm_login_screen_settings);
     guint n_items = g_list_model_get_n_items (G_LIST_MODEL (self->model));
+    guint selected = 0;
 
     for (guint i = 0; i < n_items; i++) {
         g_autoptr(ActUser) user = g_list_model_get_item (G_LIST_MODEL (self->model), i);
-        if ((guint) act_user_get_uid (user) == uid) {
-            self->inhibit_set_login_screen_settings_user = TRUE;
-            adw_combo_row_set_selected (self->login_screen_settings_user_row, i);
-            self->inhibit_set_login_screen_settings_user = FALSE;
-            return;
+        if (act_user_get_uid (user) == self->login_screen_settings_uid) {
+            selected = i + 1;
+            break;
         }
     }
+
+    self->inhibit_set_login_screen_settings_user = TRUE;
+    adw_combo_row_set_selected (self->login_screen_settings_user_row, selected);
+    self->inhibit_set_login_screen_settings_user = FALSE;
+}
+
+static void
+on_login_screen_settings_user_changed (CcUsersPage *self)
+{
+    g_autoptr(GVariant) user = NULL;
+
+    user = g_dbus_proxy_get_cached_property (G_DBUS_PROXY (self->gdm_login_screen_settings), "User");
+    /* The helper exits when idle. Keep the last selection until it returns. */
+    if (user == NULL)
+        return;
+
+    self->login_screen_settings_uid = g_variant_get_uint32 (user);
+    self->login_screen_settings_available = TRUE;
+    gtk_widget_set_visible (self->login_screen, TRUE);
+    update_login_screen_settings_user (self);
+    update_login_screen_settings_sensitive (self);
 }
 
 static void
 on_gdm_login_screen_settings_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-    g_autofree EnsureLoginScreenSettingsData *data = user_data;
-    LoginScreenSettingsCallback callback = data->callback;
-    CcUsersPage *self = data->users_page;
+    g_autoptr(CcUsersPage) self = CC_USERS_PAGE (user_data);
     g_autoptr(GError) error = NULL;
 
-    g_clear_object (&self->gdm_login_screen_settings);
     self->gdm_login_screen_settings = gdm_login_screen_settings_proxy_new_for_bus_finish (result, &error);
     if (self->gdm_login_screen_settings == NULL) {
-        g_warning ("Failed to create LoginScreenSettings proxy: %s", error->message);
+        if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+            g_warning ("Failed to create LoginScreenSettings proxy: %s", error->message);
         return;
     }
 
-    if (callback)
-        callback (self);
-}
-
-static void
-ensure_login_screen_settings (CcUsersPage *self, LoginScreenSettingsCallback callback)
-{
-    EnsureLoginScreenSettingsData *data;
-
-    if (self->gdm_login_screen_settings != NULL
-        && g_dbus_proxy_get_name_owner (G_DBUS_PROXY (self->gdm_login_screen_settings)) != NULL) {
-        if (callback)
-            callback (self);
-        return;
-    }
-
-    data = g_new (EnsureLoginScreenSettingsData, 1);
-    data->users_page = self;
-    data->callback = callback;
-
-    gdm_login_screen_settings_proxy_new_for_bus (
-        G_BUS_TYPE_SYSTEM, G_DBUS_PROXY_FLAGS_NONE, GDM_LOGIN_SCREEN_SETTINGS_DBUS_NAME,
-        GDM_LOGIN_SCREEN_SETTINGS_DBUS_PATH, NULL, on_gdm_login_screen_settings_ready, data);
+    g_signal_connect_object (self->gdm_login_screen_settings, "notify::user",
+                             G_CALLBACK (on_login_screen_settings_user_changed), self, G_CONNECT_SWAPPED);
+    on_login_screen_settings_user_changed (self);
 }
 
 static void
 on_set_user_done (GObject *source, GAsyncResult *result, gpointer user_data)
 {
+    g_autoptr(CcUsersPage) self = CC_USERS_PAGE (user_data);
     g_autoptr(GError) error = NULL;
 
-    if (!gdm_login_screen_settings_call_set_user_finish (GDM_LOGIN_SCREEN_SETTINGS (source), result, &error))
-        g_warning ("Failed to call SetUser on LoginScreenSettings: %s", error->message);
-}
+    if (!gdm_login_screen_settings_call_set_user_finish (GDM_LOGIN_SCREEN_SETTINGS (source), result, &error)) {
+        if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+            g_warning ("Failed to call SetUser on LoginScreenSettings: %s", error->message);
+    }
 
-static void
-set_login_screen_settings_user (CcUsersPage *self)
-{
-    ActUser *user;
-
-    user = adw_combo_row_get_selected_item (self->login_screen_settings_user_row);
-    if (user == NULL)
-        return;
-
-    gdm_login_screen_settings_call_set_user (self->gdm_login_screen_settings, (guint) act_user_get_uid (user), NULL,
-                                             on_set_user_done, NULL);
+    self->setting_login_screen_settings_user = FALSE;
+    update_login_screen_settings_user (self);
+    update_login_screen_settings_sensitive (self);
 }
 
 static void
 on_login_screen_settings_user_selected (CcUsersPage *self)
 {
-    if (self->inhibit_set_login_screen_settings_user)
+    GObject *item;
+    guint uid;
+
+    if (self->inhibit_set_login_screen_settings_user || !self->login_screen_settings_available
+        || self->setting_login_screen_settings_user)
         return;
 
-    ensure_login_screen_settings (self, set_login_screen_settings_user);
+    item = adw_combo_row_get_selected_item (self->login_screen_settings_user_row);
+    if (item == NULL)
+        return;
+
+    uid = ACT_IS_USER (item) ? (guint) act_user_get_uid (ACT_USER (item)) : GDM_LOGIN_SCREEN_SETTINGS_UID_NONE;
+    if (uid == self->login_screen_settings_uid)
+        return;
+
+    self->setting_login_screen_settings_user = TRUE;
+    update_login_screen_settings_sensitive (self);
+    /* Calls on this proxy reactivate the short-lived helper as needed. */
+    gdm_login_screen_settings_call_set_user (self->gdm_login_screen_settings, uid,
+                                             cc_panel_get_cancellable (CC_PANEL (self)), on_set_user_done,
+                                             g_object_ref (self));
 }
 
 static void
 on_users_model_changed (CcUsersPage *self)
 {
-    gboolean visible = g_list_model_get_n_items (G_LIST_MODEL (self->model)) > 1;
+    guint n_items = g_list_model_get_n_items (G_LIST_MODEL (self->model));
+    g_autoptr(GtkStringObject) none = gtk_string_object_new (_("None"));
 
-    gtk_widget_set_visible (self->login_screen, visible);
-    gtk_widget_set_visible (self->other_users_group, visible);
+    gtk_widget_set_visible (self->other_users_group, n_items > 1);
+
+    self->inhibit_set_login_screen_settings_user = TRUE;
+    g_list_store_remove_all (self->login_screen_settings_users);
+    g_list_store_append (self->login_screen_settings_users, none);
+    for (guint i = 0; i < n_items; i++) {
+        g_autoptr(ActUser) user = g_list_model_get_item (G_LIST_MODEL (self->model), i);
+
+        g_list_store_append (self->login_screen_settings_users, user);
+    }
+    update_login_screen_settings_user (self);
 }
 
 static GtkWidget *
@@ -306,9 +333,7 @@ on_user_changed (CcUsersPage *self, ActUser *user)
     CcUserPage *page;
 
     /* Refresh the users list */
-    self->inhibit_set_login_screen_settings_user = TRUE;
     g_list_store_sort (self->model, sort_users, self);
-    self->inhibit_set_login_screen_settings_user = FALSE;
 
     /* If the user has a page open, refresh that page */
     if (act_user_get_uid (user) == getuid ()) {
@@ -349,10 +374,8 @@ on_user_removed (CcUsersPage *self, ActUser *user)
     AdwNavigationPage *page;
     guint position;
 
-    self->inhibit_set_login_screen_settings_user = TRUE;
     if (g_list_store_find (self->model, user, &position))
         g_list_store_remove (self->model, position);
-    self->inhibit_set_login_screen_settings_user = FALSE;
 
     page = adw_navigation_view_find_page (self->navigation, act_user_get_user_name (user));
     if (page != NULL)
@@ -367,7 +390,6 @@ users_loaded (CcUsersPage *self)
 
     user_list = act_user_manager_list_users (self->user_manager);
 
-    self->inhibit_set_login_screen_settings_user = TRUE;
     for (l = user_list; l; l = l->next) {
         ActUser *user = ACT_USER (l->data);
 
@@ -383,7 +405,6 @@ users_loaded (CcUsersPage *self)
 
         g_list_store_insert_sorted (self->model, user, sort_users, self);
     }
-    self->inhibit_set_login_screen_settings_user = FALSE;
 }
 
 static void
@@ -433,6 +454,7 @@ cc_users_page_dispose (GObject *object)
     CcUsersPage *self = CC_USERS_PAGE (object);
 
     g_clear_object (&self->model);
+    g_clear_object (&self->login_screen_settings_users);
     g_clear_object (&self->permission);
     g_clear_object (&self->gdm_login_screen_settings);
 
@@ -449,18 +471,21 @@ cc_users_page_init (CcUsersPage *self)
     gtk_widget_init_template (GTK_WIDGET (self));
 
     self->model = g_list_store_new (ACT_TYPE_USER);
+    self->login_screen_settings_users = g_list_store_new (G_TYPE_OBJECT);
+    self->login_screen_settings_uid = GDM_LOGIN_SCREEN_SETTINGS_UID_NONE;
     gtk_list_box_bind_model (self->user_list, G_LIST_MODEL (self->model), (GtkListBoxCreateWidgetFunc) create_user_row,
                              self, NULL);
 
     self->inhibit_set_login_screen_settings_user = TRUE;
-    adw_combo_row_set_model (self->login_screen_settings_user_row, G_LIST_MODEL (self->model));
-    expression =
-        gtk_cclosure_expression_new (G_TYPE_STRING, NULL, 0, NULL, G_CALLBACK (get_real_or_user_name_dup), NULL, NULL);
+    adw_combo_row_set_model (self->login_screen_settings_user_row, G_LIST_MODEL (self->login_screen_settings_users));
+    expression = gtk_cclosure_expression_new (G_TYPE_STRING, NULL, 0, NULL,
+                                              G_CALLBACK (get_login_screen_settings_user_name), NULL, NULL);
     adw_combo_row_set_expression (self->login_screen_settings_user_row, expression);
     self->inhibit_set_login_screen_settings_user = FALSE;
 
     g_signal_connect_object (self->model, "items-changed", G_CALLBACK (on_users_model_changed), self,
                              G_CONNECT_SWAPPED);
+    on_users_model_changed (self);
     self->permission = (GPermission *) polkit_permission_new_sync (USER_ACCOUNTS_PERMISSION, NULL, NULL, &error);
     if (self->permission == NULL) {
         g_warning ("Cannot create '%s' permission: %s", USER_ACCOUNTS_PERMISSION, error->message);
@@ -469,8 +494,9 @@ cc_users_page_init (CcUsersPage *self)
 #ifndef CC_CANNOT_ADD_USERS
     g_object_bind_property (self->permission, "allowed", self->add_user_button_row, "sensitive", G_BINDING_SYNC_CREATE);
 #endif
-    g_object_bind_property (self->permission, "allowed", self->login_screen_settings_user_row, "sensitive",
-                            G_BINDING_SYNC_CREATE);
+    if (self->permission != NULL)
+        g_signal_connect_object (self->permission, "notify::allowed",
+                                 G_CALLBACK (update_login_screen_settings_sensitive), self, G_CONNECT_SWAPPED);
 
     self->user_manager = act_user_manager_get_default ();
     g_signal_connect_object (self->user_manager, "notify::is-loaded", G_CALLBACK (users_loaded), self,
@@ -486,7 +512,10 @@ cc_users_page_init (CcUsersPage *self)
 
     check_realmd (self);
 
-    ensure_login_screen_settings (self, update_login_screen_settings_user);
+    gdm_login_screen_settings_proxy_new_for_bus (
+        G_BUS_TYPE_SYSTEM, G_DBUS_PROXY_FLAGS_NONE, GDM_LOGIN_SCREEN_SETTINGS_DBUS_NAME,
+        GDM_LOGIN_SCREEN_SETTINGS_DBUS_PATH, cc_panel_get_cancellable (CC_PANEL (self)),
+        on_gdm_login_screen_settings_ready, g_object_ref (self));
 }
 
 static void

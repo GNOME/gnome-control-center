@@ -9,11 +9,13 @@ template $CcUsersPage: $CcPanel {
     title: _("Users");
 
     Adw.PreferencesGroup login_screen {
+      visible: false;
       title: _("Login Screen");
 
       Adw.ComboRow login_screen_settings_user_row {
         title: _("Login Screen Settings");
-        subtitle: _("Settings from this user are used for login");
+        subtitle: _("Use this user’s settings for the login screen");
+        sensitive: false;
         notify::selected-item => $on_login_screen_settings_user_selected(template);
       }
     }
