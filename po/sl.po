@@ -12,8 +12,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnome-control-center master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnome-control-center/issues\n"
-"POT-Creation-Date: 2026-12-07 16:09+0000\n"
-"PO-Revision-Date: 2026-12-07 21:29+0100\n"
+"POT-Creation-Date: 2026-12-17 09:17+0000\n"
+"PO-Revision-Date: 2026-12-18 10:23+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
@@ -396,7 +396,7 @@ msgstr[3] "%u dovoljenja"
 msgid "Type removed"
 msgstr "Vrsta odstranjena"
 
-#: panels/applications/cc-applications-panel.c:1010 panels/background/cc-background-chooser.c:165 panels/network/net-device-wifi.c:785 panels/printers/cc-printers-panel.c:545
+#: panels/applications/cc-applications-panel.c:1010 panels/background/cc-background-chooser.c:170 panels/network/net-device-wifi.c:785 panels/printers/cc-printers-panel.c:545
 msgid "_Undo"
 msgstr "_Razveljavi"
 
@@ -857,11 +857,11 @@ msgstr "Upravljanje dovoljenj in nastavitev programov"
 msgid "application;flatpak;permission;setting;default;preferred;media;autorun;cd;dvd;usb;audio;video;disc;removable;device;system;"
 msgstr "naprava;sistem;podrobnosti;pomnilnik;procesor;različica;privzeto;program;povrnjeno:prednostno;cd;dvd;usb;zvok;slika;video;disk;odstrani;predstavnost;samodejni zagon;application;flatpak;permission;setting;default;preferred;media;autorun;cd;dvd;usb;audio;video;disc;removable;device;system;"
 
-#: panels/background/cc-background-chooser.c:164
+#: panels/background/cc-background-chooser.c:169
 msgid "Background removed"
 msgstr "Ozadje odstranjeno"
 
-#: panels/background/cc-background-chooser.c:174
+#: panels/background/cc-background-chooser.c:179
 #, c-format
 msgid "%d background removed"
 msgid_plural "%d backgrounds removed"
@@ -870,11 +870,25 @@ msgstr[1] "%d ozadje odstranjeno"
 msgstr[2] "%d ozadji odstranjeni"
 msgstr[3] "%d ozadja odstranjena"
 
-#: panels/background/cc-background-chooser.c:230
+#: panels/background/cc-background-chooser.c:235
 msgid "Remove Background"
 msgstr "Odstrani ozadje"
 
-#: panels/background/cc-background-chooser.c:412
+#: panels/background/cc-background-chooser.c:330 panels/background/cc-background-chooser.c:376 panels/background/cc-background-chooser.c:404
+msgid "Could not add picture"
+msgstr "Slike ni bilo mogoče dodati"
+
+#. Translators: %s is a file name
+#: panels/background/cc-background-chooser.c:384
+#, c-format
+msgid "“%s” is not a picture"
+msgstr "»%s« ni slika"
+
+#: panels/background/cc-background-chooser.c:445
+msgid "Pictures from the web cannot be added"
+msgstr "Slik s spleta ni mogoče dodati"
+
+#: panels/background/cc-background-chooser.c:555
 msgid "Select Picture"
 msgstr "Izberite sliko"
 
