@@ -16,6 +16,7 @@ template $CcUsersPage: $CcPanel {
         sensitive: false;
         title: _("Login Screen Settings");
         subtitle: _("Settings from this user are used for login");
+        notify::selected-item => $on_login_screen_settings_user_selected(template);
       }
     }
 
