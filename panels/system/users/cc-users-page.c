@@ -33,6 +33,7 @@
 #include "cc-cannot-add-user-dialog.h"
 #include "cc-enterprise-login-dialog.h"
 #include "cc-list-row.h"
+#include "cc-login-screen-settings-generated.h"
 #include "cc-user-page.h"
 #include "cc-users-page.h"
 #include "shell/cc-window.h"
@@ -46,8 +47,13 @@
 #include <gtk/gtk.h>
 #include <locale.h>
 #include <polkit/polkit.h>
+#include <sys/types.h>
 
 #define USER_ACCOUNTS_PERMISSION "org.gnome.controlcenter.user-accounts.administration"
+
+#define GDM_LOGIN_SCREEN_SETTINGS_DBUS_NAME "org.gnome.DisplayManager.LoginScreenSettings"
+#define GDM_LOGIN_SCREEN_SETTINGS_DBUS_PATH "/org/gnome/DisplayManager/LoginScreenSettings"
+#define GDM_LOGIN_SCREEN_SETTINGS_UID_UNKNOWN ((uid_t) -1)
 
 struct _CcUsersPage {
     CcPanel parent_instance;
@@ -62,6 +68,8 @@ struct _CcUsersPage {
     GListStore *model;
     GPermission *permission;
     ActUserManager *user_manager;
+    GdmLoginScreenSettings *gdm_login_screen_settings;
+    uid_t login_screen_settings_uid;
 };
 
 G_DEFINE_FINAL_TYPE (CcUsersPage, cc_users_page, CC_TYPE_PANEL)
@@ -134,6 +142,44 @@ on_user_row_activated (CcUsersPage *self, AdwActionRow *row)
     user_page = cc_user_page_new ();
     cc_user_page_set_user (user_page, user, self->permission);
     adw_navigation_view_push (self->navigation, ADW_NAVIGATION_PAGE (user_page));
+}
+
+static void
+on_login_screen_settings_user_changed_cb (CcUsersPage *self)
+{
+    g_autofree gchar *name_owner = NULL;
+
+    if (g_cancellable_is_cancelled (cc_panel_get_cancellable (CC_PANEL (self))))
+        return;
+
+    name_owner = g_dbus_proxy_get_name_owner (G_DBUS_PROXY (self->gdm_login_screen_settings));
+    if (name_owner == NULL)
+        return;
+
+    self->login_screen_settings_uid = gdm_login_screen_settings_get_user (self->gdm_login_screen_settings);
+}
+
+static void
+on_gdm_login_screen_settings_ready_cb (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+    g_autoptr(CcUsersPage) self = CC_USERS_PAGE (user_data);
+    g_autoptr(GdmLoginScreenSettings) proxy = NULL;
+    g_autoptr(GError) error = NULL;
+
+    proxy = gdm_login_screen_settings_proxy_new_for_bus_finish (result, &error);
+    if (g_cancellable_is_cancelled (cc_panel_get_cancellable (CC_PANEL (self))))
+        return;
+
+    if (proxy == NULL) {
+        g_warning ("Failed to create LoginScreenSettings proxy: %s", error->message);
+        return;
+    }
+
+    g_set_object (&self->gdm_login_screen_settings, proxy);
+    g_signal_connect_object (self->gdm_login_screen_settings, "notify::user",
+                             G_CALLBACK (on_login_screen_settings_user_changed_cb), self, G_CONNECT_SWAPPED);
+    on_login_screen_settings_user_changed_cb (self);
+}
 }
 
 static void
@@ -313,8 +359,11 @@ cc_users_page_dispose (GObject *object)
 {
     CcUsersPage *self = CC_USERS_PAGE (object);
 
+    g_cancellable_cancel (cc_panel_get_cancellable (CC_PANEL (self)));
+
     g_clear_object (&self->model);
     g_clear_object (&self->permission);
+    g_clear_object (&self->gdm_login_screen_settings);
 
     G_OBJECT_CLASS (cc_users_page_parent_class)->dispose (object);
 }
@@ -326,6 +375,8 @@ cc_users_page_init (CcUsersPage *self)
     gboolean is_loaded = FALSE;
 
     gtk_widget_init_template (GTK_WIDGET (self));
+
+    self->login_screen_settings_uid = GDM_LOGIN_SCREEN_SETTINGS_UID_UNKNOWN;
 
     self->model = g_list_store_new (ACT_TYPE_USER);
     gtk_list_box_bind_model (self->user_list, G_LIST_MODEL (self->model), (GtkListBoxCreateWidgetFunc) create_user_row,
@@ -354,6 +405,11 @@ cc_users_page_init (CcUsersPage *self)
     }
 
     check_realmd (self);
+
+    gdm_login_screen_settings_proxy_new_for_bus (
+        G_BUS_TYPE_SYSTEM, G_DBUS_PROXY_FLAGS_NONE, GDM_LOGIN_SCREEN_SETTINGS_DBUS_NAME,
+        GDM_LOGIN_SCREEN_SETTINGS_DBUS_PATH, cc_panel_get_cancellable (CC_PANEL (self)),
+        on_gdm_login_screen_settings_ready_cb, g_object_ref (self));
 }
 
 static void
