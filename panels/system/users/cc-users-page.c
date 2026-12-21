@@ -157,6 +157,17 @@ get_real_or_user_name_dup (gpointer item)
     return g_strdup (get_real_or_user_name (ACT_USER (item)));
 }
 
+static void
+update_login_screen_settings_user_names (CcUsersPage *self)
+{
+    g_autoptr(GtkExpression) expression = NULL;
+
+    /* Renewing the expression refreshes the default factory's cached labels. */
+    expression =
+        gtk_cclosure_expression_new (G_TYPE_STRING, NULL, 0, NULL, G_CALLBACK (get_real_or_user_name_dup), NULL, NULL);
+    adw_combo_row_set_expression (self->login_screen_settings_user_row, expression);
+}
+
 static uid_t
 get_login_screen_settings_user_uid (gpointer item)
 {
@@ -289,9 +300,14 @@ static void
 on_user_changed (CcUsersPage *self, ActUser *user)
 {
     CcUserPage *page;
+    gboolean was_inhibited = self->inhibit_set_login_screen_settings_user;
 
     /* Refresh the users list */
+    self->inhibit_set_login_screen_settings_user = TRUE;
     g_list_store_sort (self->model, sort_users, self);
+    update_login_screen_settings_user_names (self);
+    update_login_screen_settings_user (self);
+    self->inhibit_set_login_screen_settings_user = was_inhibited;
 
     /* If the user has a page open, refresh that page */
     if (act_user_get_uid (user) == getuid ()) {
@@ -308,12 +324,16 @@ static void
 on_user_added (CcUsersPage *self, ActUser *user)
 {
     CcUserPage *page;
+    gboolean was_inhibited = self->inhibit_set_login_screen_settings_user;
 
     if (act_user_is_system_account (user)) {
         return;
     }
 
+    self->inhibit_set_login_screen_settings_user = TRUE;
     g_list_store_insert_sorted (self->model, user, sort_users, self);
+    update_login_screen_settings_user (self);
+    self->inhibit_set_login_screen_settings_user = was_inhibited;
 
     if (adw_navigation_view_get_visible_page (self->navigation) != ADW_NAVIGATION_PAGE (self))
         return;
@@ -331,9 +351,13 @@ on_user_removed (CcUsersPage *self, ActUser *user)
 {
     AdwNavigationPage *page;
     guint position;
+    gboolean was_inhibited = self->inhibit_set_login_screen_settings_user;
 
+    self->inhibit_set_login_screen_settings_user = TRUE;
     if (g_list_store_find (self->model, user, &position))
         g_list_store_remove (self->model, position);
+    update_login_screen_settings_user (self);
+    self->inhibit_set_login_screen_settings_user = was_inhibited;
 
     page = adw_navigation_view_find_page (self->navigation, act_user_get_user_name (user));
     if (page != NULL)
@@ -345,8 +369,11 @@ users_loaded (CcUsersPage *self)
 {
     g_autoptr(GSList) user_list = NULL;
     GSList *l;
+    gboolean was_inhibited = self->inhibit_set_login_screen_settings_user;
 
     user_list = act_user_manager_list_users (self->user_manager);
+
+    self->inhibit_set_login_screen_settings_user = TRUE;
     for (l = user_list; l; l = l->next) {
         ActUser *user = ACT_USER (l->data);
 
@@ -362,6 +389,8 @@ users_loaded (CcUsersPage *self)
 
         g_list_store_insert_sorted (self->model, user, sort_users, self);
     }
+    update_login_screen_settings_user (self);
+    self->inhibit_set_login_screen_settings_user = was_inhibited;
 }
 
 static void
@@ -423,7 +452,6 @@ static void
 cc_users_page_init (CcUsersPage *self)
 {
     g_autoptr(GError) error = NULL;
-    g_autoptr(GtkExpression) expression = NULL;
     g_autoptr(GtkStringList) none_model = NULL;
     g_autoptr(GListStore) models = NULL;
     g_autoptr(GtkFlattenListModel) login_screen_model = NULL;
@@ -444,9 +472,7 @@ cc_users_page_init (CcUsersPage *self)
     g_list_store_append (models, none_model);
     g_list_store_append (models, self->model);
     login_screen_model = gtk_flatten_list_model_new (G_LIST_MODEL (g_steal_pointer (&models)));
-    expression =
-        gtk_cclosure_expression_new (G_TYPE_STRING, NULL, 0, NULL, G_CALLBACK (get_real_or_user_name_dup), NULL, NULL);
-    adw_combo_row_set_expression (self->login_screen_settings_user_row, expression);
+    update_login_screen_settings_user_names (self);
     adw_combo_row_set_model (self->login_screen_settings_user_row, G_LIST_MODEL (login_screen_model));
     update_login_screen_settings_user (self);
     self->inhibit_set_login_screen_settings_user = FALSE;
