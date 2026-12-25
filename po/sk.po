@@ -2537,7 +2537,7 @@ msgstr "Uzamknúť obrazovku"
 #: panels/universal-access/cc-ua-panel.blp:5
 #: panels/universal-access/gnome-universal-access-panel.desktop.in:2
 msgid "Accessibility"
-msgstr "Prístupnosť"
+msgstr "Zjednodušenie ovládania"
 
 # KeyListEntry description
 #: panels/keyboard/50-accessibility.xml.in:4
@@ -2605,7 +2605,7 @@ msgstr "Iný"
 
 # GtkLinkButton label;
 #: panels/keyboard/cc-input-list-box.blp:15
-
+#, fuzzy
 #| msgid "Input Sources"
 msgid "Input sources"
 msgstr "Zdroje vstupu"
@@ -2795,7 +2795,7 @@ msgid "Compose Key"
 msgstr "Kláves Compose"
 
 #: panels/keyboard/cc-keyboard-panel.c:79
-
+#, fuzzy
 #| msgid ""
 #| "The compose key allows a wide variety of characters to be entered. To use "
 #| "it, press compose then a sequence of characters.  For example, compose "
@@ -2806,7 +2806,11 @@ msgid ""
 "it, press compose then a sequence of characters.  For example, compose key "
 "followed by <b>o</b> and <b>c</b> will enter <b>©</b>, <b>'</b> followed by "
 "<b>a</b> will enter <b>á</b>."
-msgstr "Kláves Compose umožňuje zadávať širokú škálu znakov. Stlačte kláves Compose a potom postupnosť znakov. Napríklad po stlačení klávesu Compose znaky <b>o</b> a <b>c</b> vložia znak <b>©</b>, znaky <b>'</b> a <b>a</b> vložia znak <b>á</b>."
+msgstr ""
+"Kláves Compose umožňuje zadávanie širokej škály znakov. Pre jeho použitie "
+"stlačte kláves Compose a potom postupnosť znakov.  Napríklad kláves Compose "
+"nasledovaný znakmi <b>o</b> a <b>c</b> vloží znak <b>©</b>, <b>a</b> "
+"nasledované <b>'</b> vloží znak <b>á</b>."
 
 #: panels/keyboard/cc-keyboard-panel.c:88
 msgctxt "keyboard key"
@@ -2860,11 +2864,11 @@ msgid "None"
 msgstr "Žiadny"
 
 #: panels/keyboard/cc-keyboard-shortcut-editor.blp:96
-
+#, fuzzy
 #| msgctxt "Password mode"
 #| msgid "Account disabled"
 msgid "Shortcut Disabled"
-msgstr "Klávesová skratka je vypnutá"
+msgstr "Klávesová skratka je zakázaná"
 
 # tree view column
 #: panels/keyboard/cc-keyboard-shortcut-editor.blp:125
@@ -2882,29 +2886,33 @@ msgid "Shortcut"
 msgstr "Skratka"
 
 #: panels/keyboard/cc-keyboard-shortcut-editor.c:178
-
+#, fuzzy
 #| msgid "Press Esc to cancel or Backspace to disable the keyboard shortcut"
 msgid ""
 "Press <b>Esc</b> to cancel. Press <b>Backspace</b> to disable the keyboard "
 "shortcut for this action."
-msgstr "Stlačením klávesu <b>Esc</b> zrušíte úpravu. Stlačením klávesu <b>Backspace</b> vypnete klávesovú skratku tejto akcie."
+msgstr ""
+"Stlačením klávesu Esc zrušíte alebo klávesom Backspace zakážete klávesovú "
+"skratku"
 
 #: panels/keyboard/cc-keyboard-shortcut-editor.c:179
-
+#, fuzzy
 #| msgid "Press Esc to cancel"
 msgid "Press <b>Esc</b> to cancel."
-msgstr "Stlačením klávesu <b>Esc</b> zrušíte úpravu."
+msgstr "Stlačte kláves Esc pre zrušenie"
 
 #. TRANSLATORS: Don't translate/transliterate <b>%s</b>, which is the accelerator used
 #: panels/keyboard/cc-keyboard-shortcut-editor.c:396
-#, c-format
+#, fuzzy, c-format
 #| msgid ""
 #| "<b>%s</b> is already being used for %s. If you replace it, %s will be "
 #| "disabled"
 msgid ""
 "<b>This key combination is already being used for “%s”. This shortcut will "
 "be disabled.</b>"
-msgstr "<b>Táto kombinácia klávesov sa už používa pre akciu „%s“. Táto skratka bude vypnutá.</b>"
+msgstr ""
+"Skratka <b>%s</b> sa už používa pre akciu %s. Ak ju nahradíte, akcia %s bude "
+"zakázaná"
 
 #: panels/keyboard/cc-keyboard-shortcut-editor.c:505
 msgid "Enter the new shortcut"
@@ -2916,10 +2924,10 @@ msgstr "Zadajte novú skratku"
 #. * don't translate/transliterate <b>%s</b>
 #.
 #: panels/keyboard/cc-keyboard-shortcut-editor.c:530
-#, c-format
+#, fuzzy, c-format
 #| msgid "Enter new shortcut to change <b>%s</b>"
 msgid "Enter new keyboard shortcut for <b>“%s”</b>"
-msgstr "Zadajte novú klávesovú skratku pre akciu <b>„%s“</b>"
+msgstr "Zadajte novú skratku na zmenu akcie <b>%s</b>"
 
 # PM: že ide o klávesovú vyplýva z kontextu
 # GtkDialog title
@@ -2930,17 +2938,17 @@ msgstr "Pridanie vlastnej skratky"
 # KeyListEntry name
 #. Headerbar
 #: panels/keyboard/cc-keyboard-shortcut-editor.c:871
-
+#, fuzzy
 #| msgid "Custom Shortcuts"
 msgid "Custom Shortcut"
-msgstr "Vlastná klávesová skratka"
+msgstr "Vlastné skratky"
 
 # tab
 #: panels/keyboard/cc-keyboard-shortcut-editor.c:871
-
+#, fuzzy
 #| msgid "Set Shortcut"
 msgid "Edit Shortcut"
-msgstr "Upraviť klávesovú skratku"
+msgstr "Nastaviť skratku"
 
 # hlasitosť
 #: panels/keyboard/cc-keyboard-shortcut-group.c:131
@@ -3138,10 +3146,10 @@ msgstr "T_ouchpad"
 
 # GtkCheckButton label
 #: panels/mouse/cc-mouse-panel.blp:178
-
+#, fuzzy
 #| msgid "_Disable Touchpad While Typing"
 msgid "_Disable While Typing"
-msgstr "_Vypnúť počas písania"
+msgstr "__Zakázať počas písania"
 
 #: panels/mouse/cc-mouse-panel.blp:183
 msgid "Disable While a _Mouse Is Connected"
@@ -3194,7 +3202,7 @@ msgstr "Spôsob rolovania"
 
 #: panels/mouse/cc-mouse-panel.blp:250
 msgid "T_wo Finger"
-msgstr "D_vomi prstami"
+msgstr "_Nasnímať odtlačok prsta"
 
 #: panels/mouse/cc-mouse-panel.blp:251
 msgid "Drag two fingers on the touchpad"
@@ -3206,7 +3214,7 @@ msgstr "_Okraj"
 
 #: panels/mouse/cc-mouse-panel.blp:254
 msgid "Drag one finger on the edge"
-msgstr "Ťahanie jedným prstom po okraji"
+msgstr "Priložte prst k snímaču"
 
 #: panels/mouse/cc-mouse-panel.blp:265
 msgid "T_raditional"
@@ -4273,21 +4281,21 @@ msgstr "Adresy serverov DNS"
 #: panels/network/connection-editor/ip4-page.blp:201
 #: panels/network/connection-editor/ip6-page.blp:212
 msgid "Separate IP addresses with commas"
-msgstr "IP adresy oddeľte čiarkami"
+msgstr "Vyhľadávacie domény oddeľte čiarkami"
 
 # GtkDialog title
 #: panels/network/connection-editor/ip4-page.blp:219
 #: panels/network/connection-editor/ip4-page.blp:228
 #: panels/network/connection-editor/ip6-page.blp:230
 #: panels/network/connection-editor/ip6-page.blp:239
-
+#, fuzzy
 #| msgid "Search Locations"
 msgid "DNS Search Domains"
 msgstr "Vyhľadávacie domény DNS"
 
 #: panels/network/connection-editor/ip4-page.blp:238
 #: panels/network/connection-editor/ip6-page.blp:249
-
+#, fuzzy
 #| msgid "Separate IP addresses with commas"
 msgid "Separate search domains with commas"
 msgstr "Vyhľadávacie domény oddeľte čiarkami"
@@ -4713,7 +4721,7 @@ msgstr "Voľby VPN"
 
 # GtkButton label
 #: panels/network/network-wifi.blp:25
-
+#, fuzzy
 #| msgid "## Report details\n"
 msgid "Hotspot details"
 msgstr "Podrobnosti o prístupovom bode"
@@ -5180,7 +5188,7 @@ msgstr "WebDAV"
 
 #: panels/online-accounts/cc-online-account-provider-row.c:62
 msgid "Enterprise Authentication"
-msgstr "Podnikové prihlásenie"
+msgstr "Overenie odtlačkom prsta"
 
 #: panels/online-accounts/cc-online-account-provider-row.c:62
 msgid "Kerberos"
@@ -5675,7 +5683,7 @@ msgstr "Tlačiareň „%s“ bola odstránená"
 
 #: panels/printers/cc-printers-panel.c:759
 msgid "Failed to add new printer."
-msgstr "Pridávanie novej tlačiarne zlyhalo."
+msgstr "Nepodarilo sa nasnímať odtlačok prsta."
 
 # desktop entry comment
 #: panels/printers/gnome-printers-panel.desktop.in:3
@@ -5913,7 +5921,7 @@ msgstr "Doména"
 #: panels/printers/pp-new-printer-dialog.ui:280
 #: panels/wwan/cc-wwan-apn-dialog.blp:129
 msgid "Username"
-msgstr "Používateľské meno"
+msgstr "Meno používateľa"
 
 # GtkButton label
 #. Translators: This button authenticates all print jobs and send them for printing.
@@ -5933,7 +5941,7 @@ msgstr[2] "%u úlohy vyžadujú overenie totožnosti"
 #: panels/printers/pp-jobs-dialog.c:413
 #, c-format
 msgid "Enter credentials to print from %s"
-msgstr "Zadajte prihlasovacie údaje na tlač z tlačiarne %s"
+msgstr "Zadajte poverenia na tlač z tlačiarne %s"
 
 # GtkLabel
 #. Translators: Name of job which makes printer to autoconfigure itself
@@ -5965,7 +5973,8 @@ msgstr "Odomknúť %s."
 #: panels/printers/pp-new-printer-dialog.c:253
 #, c-format
 msgid "Enter username and password to view printers on %s."
-msgstr "Zadajte používateľské meno a heslo na zobrazenie tlačiarní na serveri %s."
+msgstr ""
+"Zadajte meno používateľa a heslo pre zobrazenie tlačiarní na serveri %s."
 
 #. Translators: The found device is a printer connected via USB
 #: panels/printers/pp-new-printer-dialog.c:1108
@@ -6038,7 +6047,8 @@ msgstr "Vyžaduje sa overenie totožnosti"
 
 #: panels/printers/pp-new-printer-dialog.ui:271
 msgid "Enter username and password to view printers on Print Server"
-msgstr "Zadajte používateľské meno a heslo na zobrazenie tlačiarní na tlačovom serveri"
+msgstr ""
+"Zadajte meno používateľa a heslo pre zobrazenie tlačiarní na tlačovom serveri"
 
 # GtkLabel
 #: panels/printers/pp-options-dialog.blp:5
@@ -6406,17 +6416,17 @@ msgstr "Závisí na ďalších zariadeniach"
 
 # GtkLabel label
 #: panels/privacy/bolt/cc-bolt-device-dialog.blp:53
-
+#, fuzzy
 #| msgid "Authorize and Connect"
 msgid "_Authorize and Connect"
-msgstr "_Autorizovať a pripojiť sa"
+msgstr "Overiť totožnosť a pripojiť"
 
 # GtkToolButton label
 #: panels/privacy/bolt/cc-bolt-device-dialog.blp:64
-
+#, fuzzy
 #| msgid "Forget Device"
 msgid "_Forget Device"
-msgstr "_Zabudnúť zariadenie"
+msgstr "Zabudnúť zariadenie"
 
 #: panels/privacy/bolt/cc-bolt-device-dialog.c:75
 #: panels/privacy/bolt/cc-bolt-device-entry.c:113
@@ -7354,7 +7364,7 @@ msgstr "_Vymazať dočasné súbory"
 # GtkDialog title
 #: panels/search/cc-search-locations-page.blp:5
 msgid "Search Locations"
-msgstr "Prehľadávané umiestnenia"
+msgstr "Vyhľadávacie domény DNS"
 
 #: panels/search/cc-search-locations-page.blp:13
 msgid "Filesystem locations which are searched by system apps, such as Files"
@@ -7410,7 +7420,7 @@ msgstr "Výber umiestnenia"
 # desktop entry name
 #. Translators: This is the title of the Search page, used to configure search providers
 #: panels/search/cc-search-panel.blp:6
-
+#, fuzzy
 #| msgid "Search"
 msgctxt "panel title"
 msgid "Search"
@@ -7460,14 +7470,14 @@ msgid "Networks"
 msgstr "Siete"
 
 #: panels/sharing/cc-sharing-networks.blp:12
-
+#, fuzzy
 #| msgid "No networks selected for sharing"
 msgid "No networks available for sharing"
 msgstr "Nie sú dostupné žiadne siete na zdieľanie"
 
 # GtkEntry text
 #: panels/sharing/cc-sharing-networks.c:201
-
+#, fuzzy
 #| msgid "Choose Network"
 msgid "Remove Network"
 msgstr "Odstrániť sieť"
@@ -7821,17 +7831,17 @@ msgstr "100 %"
 
 # label
 #: panels/sound/cc-volume-slider.c:269
-
+#, fuzzy
 #| msgid "I_nput Volume"
 msgid "Input Volume"
-msgstr "Hlasitosť vstupu"
+msgstr "Hlas_itosť vstupu"
 
 # label
 #: panels/sound/cc-volume-slider.c:273
-
+#, fuzzy
 #| msgid "O_utput Volume"
 msgid "Output Volume"
-msgstr "Hlasitosť výstupu"
+msgstr "Hl_asitosť výstupu"
 
 # desktop entry comment
 #: panels/sound/gnome-sound-panel.desktop.in:3
@@ -7870,10 +7880,10 @@ msgid "Software Information"
 msgstr "Informácie o softvéri"
 
 #: panels/system/about/cc-about-page.blp:58
-
+#, fuzzy
 #| msgid "GNOME Version"
 msgid "GNOME Shell Version"
-msgstr "Verzia GNOME Shell"
+msgstr "Verzia prostredia GNOME"
 
 #: panels/system/about/cc-about-page.blp:70
 msgid "Release Notes"
@@ -7883,28 +7893,28 @@ msgstr "Poznámky k vydaniu"
 # GtkListStore item
 #. Translators: this field contains the distro name and version
 #: panels/system/about/cc-about-page.blp:81
-
+#, fuzzy
 #| msgid "Operating System"
 msgid "Operating System Name"
-msgstr "Názov operačného systému"
+msgstr "Operačný systém"
 
 # Overenie totožnosti
 # GtkListStore item
 #. Translators: this field contains the distro build
 #: panels/system/about/cc-about-page.blp:91
-
+#, fuzzy
 #| msgid "Operating System"
 msgid "Operating System Build"
-msgstr "Zostava operačného systému"
+msgstr "Operačný systém"
 
 # Overenie totožnosti
 # GtkListStore item
 #. Translators: this field contains the distro type
 #: panels/system/about/cc-about-page.blp:101
-
+#, fuzzy
 #| msgid "Operating System"
 msgid "Operating System Type"
-msgstr "Typ operačného systému"
+msgstr "Operačný systém"
 
 # GtkLabel label
 #: panels/system/about/cc-about-page.blp:110
@@ -8494,7 +8504,7 @@ msgstr "Podrobnosti o prihlásení"
 #: panels/system/users/cc-add-user-dialog.blp:56
 #: panels/system/users/cc-enterprise-login-dialog.blp:81
 msgid "_Username"
-msgstr "_Používateľské meno"
+msgstr "Meno _používateľa"
 
 # GtkLabel label
 #: panels/system/remote-desktop/cc-desktop-sharing-page.blp:100
@@ -8531,7 +8541,7 @@ msgstr "Číslo portu bolo skopírované do schránky"
 #: panels/system/remote-desktop/cc-desktop-sharing-page.c:343
 #: panels/system/remote-desktop/cc-remote-login-page.c:110
 msgid "Username copied to clipboard"
-msgstr "Používateľské meno bolo skopírované do schránky"
+msgstr "Meno používateľa bolo skopírované do schránky"
 
 # KeyListEntry description
 #: panels/system/remote-desktop/cc-desktop-sharing-page.c:352
@@ -8855,18 +8865,18 @@ msgstr "Uistite sa, že je zariadenie správne pripojené"
 
 #: panels/system/users/cc-fingerprint-dialog.blp:45
 #: panels/system/users/cc-fingerprint-dialog.blp:91
-
+#, fuzzy
 #| msgid "Enterprise Authentication"
 msgid "Fingerprint Authentication"
-msgstr "Overovanie odtlačkom prsta"
+msgstr "Overenie odtlačkom prsta"
 
 #: panels/system/users/cc-fingerprint-dialog.blp:46
 msgid ""
 "Use fingerprints to unlock the screen and identify yourself when prompted"
-msgstr "Používať odtlačky prstov na odomknutie obrazovky a overenie totožnosti na požiadanie"
+msgstr "Používajte odtlačky prstov na odomknutie obrazovky a overenie svojej totožnosti, keď sa zobrazí výzva."
 
 #: panels/system/users/cc-fingerprint-dialog.blp:54
-
+#, fuzzy
 #| msgid "T_wo Finger"
 msgid "_Scan Finger"
 msgstr "_Nasnímať odtlačok prsta"
@@ -8882,44 +8892,44 @@ msgstr "Zvoľte zariadenie na snímanie odtlačkov prstov, ktoré chcete nastavi
 
 # assistant page title
 #: panels/system/users/cc-fingerprint-dialog.blp:78
-
+#, fuzzy
 #| msgid "Selecting finger"
 msgid "Select Finger"
-msgstr "Vybrať prst"
+msgstr "Výber prsta"
 
 #: panels/system/users/cc-fingerprint-dialog.blp:82
-
+#, fuzzy
 #| msgid "Right Half"
 msgid "Right Hand"
 msgstr "Pravá ruka"
 
 #: panels/system/users/cc-fingerprint-dialog.blp:85
-
+#, fuzzy
 #| msgid "Left Half"
 msgid "Left Hand"
 msgstr "Ľavá ruka"
 
 #: panels/system/users/cc-fingerprint-dialog.blp:95
 msgid "The following fingerprints can be used for authentication"
-msgstr "Na overenie totožnosti možno použiť nasledujúce odtlačky prstov"
+msgstr "Na overenie totožnosti možno použiť nasledujúce odtlačky prstov."
 
 # GtkLabel
 #: panels/system/users/cc-fingerprint-dialog.blp:100
-
+#, fuzzy
 #| msgid "Fingerprint Login"
 msgid "Fingerprints"
-msgstr "Odtlačky prstov"
+msgstr "Prihlásenie odtlačkom prsta"
 
 # GtkLabel
 #: panels/system/users/cc-fingerprint-dialog.blp:105
-
+#, fuzzy
 #| msgid "_Verify Fingerprint"
 msgid "Add Fingerprint"
-msgstr "Pridať odtlačok prsta"
+msgstr "O_veriť odtlačok prsta"
 
 #: panels/system/users/cc-fingerprint-dialog.blp:137
 msgid "Touch the fingerprint reader to check the scanned fingers"
-msgstr "Dotknite sa snímača odtlačkov prstov a overte nasnímané odtlačky"
+msgstr "Dotknite sa snímača odtlačkov prstov a skontrolujte nasnímané odtlačky."
 
 #: panels/system/users/cc-fingerprint-dialog.c:240
 msgid "the device needs to be claimed to perform this action"
@@ -9004,10 +9014,10 @@ msgid "Unknown Finger"
 msgstr "Neznámy prst"
 
 #: panels/system/users/cc-fingerprint-dialog.c:351
-#, c-format
+#, fuzzy, c-format
 #| msgid "Failed to delete saved fingerprints: %s"
 msgid "Failed to delete fingerprint: %s"
-msgstr "Nepodarilo sa odstrániť odtlačok prsta: %s"
+msgstr "Zlyhalo odstránenie uložených odtlačkov prstov: %s"
 
 #: panels/system/users/cc-fingerprint-dialog.c:648
 #, c-format
@@ -9015,43 +9025,43 @@ msgid "Failed to list fingerprints: %s"
 msgstr "Zlyhalo vypísanie zoznamu odtlačkov prstov: %s"
 
 #: panels/system/users/cc-fingerprint-dialog.c:733
-
+#, fuzzy
 #| msgid "Complete!"
 msgid "Scan Complete!"
-msgstr "Snímanie dokončené!"
+msgstr "Dokončená!"
 
 #: panels/system/users/cc-fingerprint-dialog.c:746
-
+#, fuzzy
 #| msgid "Drag one finger on the edge"
 msgid "Touch finger on reader"
 msgstr "Priložte prst k snímaču"
 
 #: panels/system/users/cc-fingerprint-dialog.c:800
-
+#, fuzzy
 #| msgctxt "Fingerprint enroll state"
 #| msgid "Complete"
 msgid "Scan Complete"
-msgstr "Snímanie dokončené"
+msgstr "Dokončené"
 
 #: panels/system/users/cc-fingerprint-dialog.c:823
 msgid "Fingerprint device disconnected"
 msgstr "Zariadenie na snímanie odtlačkov prstov odpojené"
 
 #: panels/system/users/cc-fingerprint-dialog.c:826
-
+#, fuzzy
 #| msgid "Fingerprint device storage is full"
 msgid "Fingerprint Storage is Full"
-msgstr "Úložisko odtlačkov prstov je plné"
+msgstr "Úložisko zariadenia na snímanie odtlačkov prstov je plné"
 
 #: panels/system/users/cc-fingerprint-dialog.c:828
 msgid "Finger Already Scanned"
 msgstr "Odtlačok tohto prsta už bol nasnímaný"
 
 #: panels/system/users/cc-fingerprint-dialog.c:830
-
+#, fuzzy
 #| msgid "Failed to add new printer."
 msgid "Failed to Scan Finger"
-msgstr "Nepodarilo sa nasnímať odtlačok prsta"
+msgstr "Nepodarilo sa nasnímať odtlačok prsta."
 
 #: panels/system/users/cc-fingerprint-dialog.c:881
 #, c-format
@@ -9192,10 +9202,10 @@ msgid "Pa_ssword"
 msgstr "_Heslo"
 
 #: panels/system/users/cc-user-page.blp:98
-
+#, fuzzy
 #| msgid "Enterprise Authentication"
 msgid "_Fingerprint Authentication"
-msgstr "_Overovanie odtlačkom prsta"
+msgstr "Overenie odtlačkom prsta"
 
 # GtkLabel
 #: panels/system/users/cc-user-page.blp:106
@@ -9238,7 +9248,7 @@ msgstr "O_dstrániť súbory a nastavenia"
 #: panels/system/users/cc-user-page.c:209
 msgctxt "Password mode"
 msgid "Account disabled"
-msgstr "Účet je zakázaný"
+msgstr "Klávesová skratka je zakázaná"
 
 #: panels/system/users/cc-user-page.c:216
 msgctxt "Password mode"
@@ -9258,14 +9268,16 @@ msgid "Remove %s?"
 msgstr "Odstrániť %s?"
 
 #: panels/system/users/cc-user-page.c:435
-
+#, fuzzy
 #| msgid ""
 #| "The user will not be able to use this device once their account has been "
 #| "removed"
 msgid ""
 "The user's files and settings will be deleted, and they will not be able to "
 "use this device once their account has been removed"
-msgstr "Súbory a nastavenia používateľa budú odstránené a po odstránení účtu už nebude môcť používať toto zariadenie."
+msgstr ""
+"Používateľ nebude môcť toto zariadenie používať, akonáhle bude jeho účet "
+"odstránený"
 
 #: panels/system/users/cc-user-page.c:439
 msgid ""
@@ -9480,11 +9492,11 @@ msgstr "Neznáma chyba"
 #: panels/system/users/user-utils.c:146
 #, c-format
 msgid "Usernames cannot include “%s”"
-msgstr "Používateľské meno nesmie obsahovať „%s“"
+msgstr "Meno používateľa nesmie obsahovať „%s\""
 
 #: panels/system/users/user-utils.c:151
 msgid "Username is already in use — please choose another"
-msgstr "Používateľské meno sa už používa — vyberte iné"
+msgstr "Meno používateľa sa už používa — vyberte, prosím, iné"
 
 #: panels/system/users/user-utils.c:190
 #, c-format
@@ -9747,10 +9759,10 @@ msgstr "Čítačka obrazovky číta zobrazený text podľa toho ako text zameria
 
 # GtkLabel
 #: panels/universal-access/cc-ua-seeing-page.blp:32
-
+#, fuzzy
 #| msgid "Screen Reader"
 msgid "Co_nfigure Screen Reader"
-msgstr "_Nastaviť čítačku obrazovky"
+msgstr "Čítačka obrazovky"
 
 # GtkLabel
 #: panels/universal-access/cc-ua-seeing-page.blp:43
@@ -9802,21 +9814,21 @@ msgstr "Pípnuť pri zapnutí alebo vypnutí funkcie Num Lock alebo Caps Lock"
 
 #: panels/universal-access/cc-ua-seeing-page.blp:81
 msgid "Always Show Scroll_bars"
-msgstr "Vždy zo_brazovať posuvníky"
+msgstr "Vždy zo_brazovať indikátor fokusu"
 
 #: panels/universal-access/cc-ua-seeing-page.blp:82
 msgid "Make scrollbars always visible"
 msgstr "Vždy zobrazovať posuvníky"
 
 #: panels/universal-access/cc-ua-seeing-page.blp:87
-
+#, fuzzy
 #| msgid "Always Show Scroll_bars"
 msgid "Always Show Keyboard Focus"
-msgstr "Vždy zobrazovať zameranie klávesnice"
+msgstr "Vždy zo_brazovať indikátor fokusu"
 
 #: panels/universal-access/cc-ua-seeing-page.blp:88
 msgid "Keep the focus always visible when navigating with the keyboard"
-msgstr "Pri navigácii klávesnicou vždy zobrazovať zameraný prvok"
+msgstr "Pri navigácii pomocou klávesnice vždy zobrazovať indikátor fokusu."
 
 # button
 #: panels/universal-access/cc-ua-seeing-page.blp:97
@@ -10073,12 +10085,12 @@ msgstr "Dolná polovica"
 #. Translators: This is an option of the Magnifier Screen Area
 #: panels/universal-access/cc-ua-zoom-page.blp:73
 msgid "Left Half"
-msgstr "Ľavá polovica"
+msgstr "Ľavá ruka"
 
 #. Translators: This is an option of the Magnifier Screen Area
 #: panels/universal-access/cc-ua-zoom-page.blp:75
 msgid "Right Half"
-msgstr "Pravá polovica"
+msgstr "Pravá ruka"
 
 #: panels/universal-access/cc-ua-zoom-page.blp:82
 msgid "_Follow Behavior"
@@ -11337,7 +11349,7 @@ msgstr "_Automaticky"
 # GtkEntry text
 #: panels/wwan/cc-wwan-network-dialog.blp:46
 msgid "Choose Network"
-msgstr "Voľba siete"
+msgstr "Odstrániť sieť"
 
 #: panels/wwan/cc-wwan-network-dialog.blp:63
 msgid "Refresh Network Providers"
@@ -11554,7 +11566,7 @@ msgstr "Hľadať"
 #: shell/shortcuts-dialog.blp:20
 msgctxt "shortcuts dialog"
 msgid "Show help"
-msgstr "Zobraziť pomocníka"
+msgstr "Zobraziť pomoc"
 
 # GtkLabel label
 #: shell/shortcuts-dialog.blp:25
